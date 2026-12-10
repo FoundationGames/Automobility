@@ -74,13 +74,26 @@ public class NeoForgeSlopeBakedModel extends SlopeBakedModel {
         return box;
     }
 
+    private @Nullable TextureAtlasSprite unwrap(@Nullable TextureAtlasSprite sprite) {
+        if (sprite == null) {
+            return this.getFrameSprite(null, null);
+        }
+
+        return sprite;
+    }
+
     @Override
     public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, @NotNull RandomSource rand, @NotNull ModelData data, @Nullable RenderType renderType) {
         if (renderType == null || this.getRenderTypes(state, rand, data).contains(renderType)) {
+            var frameSprite = unwrap(data.get(FRAME_SPRITE));
+            if (frameSprite == null) {
+                return Collections.emptyList();
+            }
+
             var quads = new ArrayList<BakedQuad>();
             var geo = new NeoForgeGeometryBuilder(this.settings.getRotation().getMatrix(), side, quads);
 
-            this.buildSlopeGeometry(data.get(FRAME_SPRITE), geo, unwrap(data.get(FRAME_COLOR)), unwrap(data.get(BORDERED_LEFT)), unwrap(data.get(BORDERED_RIGHT)));
+            this.buildSlopeGeometry(frameSprite, geo, unwrap(data.get(FRAME_COLOR)), unwrap(data.get(BORDERED_LEFT)), unwrap(data.get(BORDERED_RIGHT)));
 
             return quads;
         }
