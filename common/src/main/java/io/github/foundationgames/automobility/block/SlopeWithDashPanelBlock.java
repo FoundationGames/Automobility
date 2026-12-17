@@ -27,7 +27,7 @@ public class SlopeWithDashPanelBlock extends SlopeBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean notify) {
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation fromPos, boolean notify) {
         super.neighborChanged(state, level, pos, block, fromPos, notify);
 
         boolean levelPwr = level.hasNeighborSignal(pos);
@@ -44,8 +44,8 @@ public class SlopeWithDashPanelBlock extends SlopeBlock {
     }
 
     @Override
-    public void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
-        super.entityInside(state, world, pos, entity);
+    public void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier effects, boolean intersects) {
+        super.entityInside(state, world, pos, entity, effects, intersects);
         DashPanelBlock.onCollideWithDashPanel(state, entity);
     }
 

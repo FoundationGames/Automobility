@@ -69,15 +69,15 @@ public record AutomobileData(Optional<Identifier> prefabName,
             if (prefabName().isEmpty()) {
                 tooltip.accept(
                         Component.translatable("tooltip.automobility.frameLabel").withStyle(ChatFormatting.BLUE)
-                                .append(Component.translatable(AutomobileFrame.getTranslationKey(frame().location())).withStyle(ChatFormatting.DARK_GREEN))
+                                .append(Component.translatable(AutomobileFrame.getTranslationKey(frame().identifier())).withStyle(ChatFormatting.DARK_GREEN))
                 );
                 tooltip.accept(
                         Component.translatable("tooltip.automobility.wheelLabel").withStyle(ChatFormatting.BLUE)
-                                .append(Component.translatable(AutomobileWheel.getTranslationKey(wheel().location())).withStyle(ChatFormatting.DARK_GREEN))
+                                .append(Component.translatable(AutomobileWheel.getTranslationKey(wheel().identifier())).withStyle(ChatFormatting.DARK_GREEN))
                 );
                 tooltip.accept(
                         Component.translatable("tooltip.automobility.engineLabel").withStyle(ChatFormatting.BLUE)
-                                .append(Component.translatable(AutomobileEngine.getTranslationKey(engine().location())).withStyle(ChatFormatting.DARK_GREEN))
+                                .append(Component.translatable(AutomobileEngine.getTranslationKey(engine().identifier())).withStyle(ChatFormatting.DARK_GREEN))
                 );
             }
             tooltip.accept(Component.translatable("tooltip.automobility.shiftForStats").withStyle(ChatFormatting.GOLD));

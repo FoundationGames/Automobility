@@ -24,8 +24,8 @@ public class LaunchGelBlock extends Block {
     }
 
     @Override
-    public void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
-        super.entityInside(state, world, pos, entity);
+    public void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier effects, boolean intersects) {
+        super.entityInside(state, world, pos, entity, effects, intersects);
 
         if (entity instanceof AutomobileEntity automobile && automobile.automobileOnGround()) {
             automobile.boost(0.14f, 7);
@@ -38,7 +38,7 @@ public class LaunchGelBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, BlockPos fromPos, boolean notify) {
+    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation fromPos, boolean notify) {
         super.neighborChanged(state, world, pos, block, fromPos, notify);
 
         if (!canExistAt(world, pos)) {

@@ -34,13 +34,13 @@ public class AutomobileItem extends Item implements CustomCreativeOutput {
             var data = stack.get(AutomobilityItems.COMPONENT_AUTOMOBILE_DATA.require());
             var e = new AutomobileEntity(AutomobilityEntities.AUTOMOBILE.require(), context.getLevel());
             var pos = context.getClickLocation();
-            e.moveTo(pos.x, pos.y, pos.z, context.getHorizontalDirection().toYRot(), 0);
+            e.snapTo(pos.x, pos.y, pos.z, context.getHorizontalDirection().toYRot(), 0);
 
-            var frame = context.getLevel().registryAccess().registryOrThrow(AutomobileFrame.REGISTRY).getHolder(data.frame())
+            var frame = context.getLevel().registryAccess().lookupOrThrow(AutomobileFrame.REGISTRY).getHolder(data.frame())
                     .map(r -> (Holder<AutomobileFrame>)r).orElseGet(() -> Holder.direct(AutomobileFrame.EMPTY));
-            var wheel = context.getLevel().registryAccess().registryOrThrow(AutomobileWheel.REGISTRY).getHolder(data.wheel())
+            var wheel = context.getLevel().registryAccess().lookupOrThrow(AutomobileWheel.REGISTRY).getHolder(data.wheel())
                     .map(r -> (Holder<AutomobileWheel>)r).orElseGet(() -> Holder.direct(AutomobileWheel.EMPTY));
-            var engine = context.getLevel().registryAccess().registryOrThrow(AutomobileEngine.REGISTRY).getHolder(data.engine())
+            var engine = context.getLevel().registryAccess().lookupOrThrow(AutomobileEngine.REGISTRY).getHolder(data.engine())
                     .map(r -> (Holder<AutomobileEngine>)r).orElseGet(() -> Holder.direct(AutomobileEngine.EMPTY));
             e.setComponents(frame, wheel, engine);
 

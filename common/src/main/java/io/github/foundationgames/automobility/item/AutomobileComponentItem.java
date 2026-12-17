@@ -90,7 +90,7 @@ public abstract class AutomobileComponentItem<T extends AutomobileComponent<T>, 
             var key = stack.get(dataComponent.require());
             if (key == null) return Automobility.rl("empty");
 
-            return key.location();
+            return key.identifier();
         }
 
         public Holder<T> lookupComponent(ItemStack stack, HolderLookup.Provider registries) {

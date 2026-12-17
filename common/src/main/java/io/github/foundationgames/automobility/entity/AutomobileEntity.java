@@ -64,7 +64,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
@@ -243,14 +243,15 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        var nbt = input.read(com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
         var reg = this.registryAccess();
         setComponents(
-                reg.registryOrThrow(AutomobileFrame.REGISTRY).getHolder(Identifier.tryParse(nbt.getString("frame")))
+                reg.lookupOrThrow(AutomobileFrame.REGISTRY).getHolder(Identifier.tryParse(nbt.getString("frame")))
                         .map(r -> (Holder<AutomobileFrame>)r).orElseGet(() -> Holder.direct(AutomobileFrame.EMPTY)),
-                reg.registryOrThrow(AutomobileWheel.REGISTRY).getHolder(Identifier.tryParse(nbt.getString("wheels")))
+                reg.lookupOrThrow(AutomobileWheel.REGISTRY).getHolder(Identifier.tryParse(nbt.getString("wheels")))
                         .map(r -> (Holder<AutomobileWheel>)r).orElseGet(() -> Holder.direct(AutomobileWheel.EMPTY)),
-                reg.registryOrThrow(AutomobileEngine.REGISTRY).getHolder(Identifier.tryParse(nbt.getString("engine")))
+                reg.lookupOrThrow(AutomobileEngine.REGISTRY).getHolder(Identifier.tryParse(nbt.getString("engine")))
                         .map(r -> (Holder<AutomobileEngine>)r).orElseGet(() -> Holder.direct(AutomobileEngine.EMPTY))
         );
 
@@ -291,10 +292,11 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt) {
-        this.entityData.get(FRAME_TYPE).unwrapKey().ifPresent(k -> nbt.putString("frame", k.location().toString()));
-        this.entityData.get(WHEEL_TYPE).unwrapKey().ifPresent(k -> nbt.putString("wheels", k.location().toString()));
-        this.entityData.get(ENGINE_TYPE).unwrapKey().ifPresent(k -> nbt.putString("engine", k.location().toString()));
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        var nbt = new CompoundTag();
+        this.entityData.get(FRAME_TYPE).unwrapKey().ifPresent(k -> nbt.putString("frame", k.identifier().toString()));
+        this.entityData.get(WHEEL_TYPE).unwrapKey().ifPresent(k -> nbt.putString("wheels", k.identifier().toString()));
+        this.entityData.get(ENGINE_TYPE).unwrapKey().ifPresent(k -> nbt.putString("engine", k.identifier().toString()));
         nbt.put("rearAttachment", rearAttachment.toNbt());
         nbt.put("frontAttachment", frontAttachment.toNbt());
         nbt.putFloat("engineSpeed", engineSpeed);
@@ -323,6 +325,7 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
         nbt.putInt("despawnTime", despawnTime);
         nbt.putInt("despawnCountdown", despawnCountdown);
         nbt.putBoolean("decorative", decorative);
+        output.store(com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC), nbt);
     }
 
     public AutomobileEntity(EntityType<?> type, Level world) {
@@ -386,7 +389,7 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
 
     @Override
     public float getWheelAngle(float tickDelta) {
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             return Mth.lerp(tickDelta, lastWheelAngle, wheelAngle);
         }
 
@@ -394,7 +397,7 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
     }
 
     public float getBoostSpeed(float tickDelta) {
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             return Mth.lerp(tickDelta, lastBoostSpeed, boostSpeed);
         }
 
@@ -452,7 +455,7 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
     }
 
     public float getEffectiveSpeed() {
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             return calculateEffectiveSpeed();
         }
 
@@ -719,7 +722,7 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
 
         receiveVehicleCollisions();
         movementTick();
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             this.move(MoverType.SELF, this.getDeltaMovement());
         }
         postMovementTick();
@@ -791,7 +794,7 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
     }
 
     public void positionTrackingTick() {
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             this.lerpTicks = 0;
             syncPacketPositionCodec(getX(), getY(), getZ());
         } else if (lerpTicks > 0) {
@@ -827,7 +830,7 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
     }
 
     public void updateEngineSpeed(float speed) {
-         if (!this.isControlledByLocalInstance()) {
+         if (!this.isLocalInstanceAuthoritative()) {
              return;
          }
 
@@ -835,7 +838,7 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
     }
 
     public void updateBoostSpeed(float speed) {
-        if (!this.isControlledByLocalInstance()) {
+        if (!this.isLocalInstanceAuthoritative()) {
             return;
         }
 
@@ -983,11 +986,11 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
         wheelAngle += 300 * (hSpeed / wheelCircumference) + (hSpeed > 0 ? ((1 - grip) * 15) : 0); // made it a bit slower intentionally, also make it spin more when on slippery surface
 
         // Set the automobile's velocity
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             this.setDeltaMovement(cumulative);
         }
         this.markHurt();
-        this.hasImpulse = true;
+        this.needsSync = true;
 
         lastVelocity = cumulative;
 
@@ -1147,7 +1150,7 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
         }
 
         // Turns the automobile
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             this.setYRot(getYRot() + yawInc);
 
             var first = this.getFirstPassenger();
@@ -1313,7 +1316,7 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
             boostTimer = time;
             boostPower = power;
         }
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             this.updateEngineSpeed(Math.max(this.engineSpeed, this.stats.getComfortableSpeed() * 0.5f));
         }
 
