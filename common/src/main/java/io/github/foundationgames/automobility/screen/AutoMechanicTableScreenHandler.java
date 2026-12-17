@@ -63,13 +63,7 @@ public class AutoMechanicTableScreenHandler extends AbstractContainerMenu {
             this.addSlot(new Slot(playerInv, s, 8 + (s * 18), playerInvY + 58));
         }
 
-        this.recipes = world.getRecipeManager().getAllRecipesFor(AutoMechanicTableRecipe.TYPE)
-                .stream().map(h -> {
-                    var r = h.value();
-                    r.sortId = h.id();
-                    return r;
-                }).collect(Collectors.toList());
-        Collections.sort(this.recipes);
+        this.recipes = io.github.foundationgames.automobility.recipe.AutoMechanicRecipes.get(this.world);
 
         this.selectedRecipe.set(-1);
         this.addDataSlot(this.selectedRecipe);

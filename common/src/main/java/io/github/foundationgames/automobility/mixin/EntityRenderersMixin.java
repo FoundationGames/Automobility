@@ -15,7 +15,7 @@ import java.util.Map;
 @Mixin(EntityRenderers.class)
 public class EntityRenderersMixin {
     @Inject(method = "createEntityRenderers", at = @At("HEAD"))
-    private static void automobility$reloadContextListeners(EntityRendererProvider.Context ctx, CallbackInfoReturnable<Map<EntityType<?>, EntityRenderer<?>>> cir) {
+    private static void automobility$reloadContextListeners(EntityRendererProvider.Context ctx, CallbackInfoReturnable<Map<EntityType<?>, EntityRenderer<?, ?>>> cir) {
         EntityRenderHelper.reload(ctx);
     }
 }

@@ -1,6 +1,5 @@
 package io.github.foundationgames.automobility.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.foundationgames.automobility.Automobility;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -28,7 +27,6 @@ public class SingleSlotScreen extends AbstractContainerScreen<SingleSlotScreenHa
 
     @Override
     protected void renderBg(GuiGraphics graphics, float delta, int mouseX, int mouseY) {
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-        graphics.blit(TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
     }
 }

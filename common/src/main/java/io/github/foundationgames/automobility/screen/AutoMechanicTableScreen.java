@@ -1,6 +1,5 @@
 package io.github.foundationgames.automobility.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.foundationgames.automobility.Automobility;
 import io.github.foundationgames.automobility.recipe.AutoMechanicTableRecipe;
 import net.minecraft.ChatFormatting;
@@ -114,14 +113,9 @@ public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechani
         this.renderTooltip(graphics, mouseX, mouseY);
     }
 
-    private void preDraw() {
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-    }
-
     @Override
     protected void renderBg(GuiGraphics graphics, float delta, int mouseX, int mouseY) {
-        this.preDraw();
-        graphics.blit(TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         this.drawCategoryBar(graphics, mouseX, mouseY);
         this.drawRecipes(graphics, mouseX, mouseY);
 
@@ -132,15 +126,16 @@ public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechani
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
 
-        int hoveredRecipe = this.getHoveredRecipe(mouseX, mouseY);
-        if (hoveredRecipe >= 0) {
-            graphics.renderTooltip(font, this.menu.recipes.get(hoveredRecipe).getResultItem(), mouseX - this.leftPos, mouseY - this.topPos);
-        }
     }
 
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mx, int my) {
         super.renderTooltip(graphics, mx, my);
+
+        int hoveredRecipe = this.getHoveredRecipe(mx, my);
+        if (hoveredRecipe >= 0) {
+            graphics.setTooltipForNextFrame(this.font, this.menu.recipes.get(hoveredRecipe).getResultItem(), mx, my);
+        }
 
         if (this.hoveredMissingIngredient != null) {
             var tt = getTooltipFromItem(minecraft, hoveredMissingIngredient);
@@ -148,7 +143,7 @@ public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechani
                 tt.set(0, tt.getFirst().copy().withStyle(ChatFormatting.RED));
             }
 
-            graphics.renderTooltip(minecraft.font, tt, hoveredMissingIngredient.getTooltipImage(), mx, my);
+            graphics.setTooltipForNextFrame(minecraft.font, tt, hoveredMissingIngredient.getTooltipImage(), mx, my);
         }
     }
 
@@ -173,7 +168,10 @@ public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechani
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (button == GLFW.GLFW_MOUSE_BUTTON_1) {
             int selectedCatButton = getHoveredCategoryButton((int) mouseX, (int) mouseY);
             if (selectedCatButton != 0) {
@@ -191,7 +189,7 @@ public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechani
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     private void selectRecipe(int id) {
@@ -218,13 +216,14 @@ public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechani
     protected final void drawMissingIngredient(GuiGraphics graphics, Ingredient ing, int x, int y, boolean hovered) {
         graphics.fill(x, y, x + 16, y + 16, 0x45FF0000);
 
-        var stacks = ing.getItems();
-        var stack = stacks[Mth.floor((float)this.time / 30) % stacks.length];
+        var items = ing.items().toList();
+        if (items.isEmpty()) {
+            return;
+        }
+        var stack = new ItemStack(items.get(Mth.floor((float)this.time / 30) % items.size()));
         graphics.renderFakeItem(stack, x, y);
 
-        RenderSystem.depthMask(false);
         graphics.fill(x, y, x + 16, y + 16, 0x30FFFFFF);
-        RenderSystem.depthMask(true);
 
         if (hovered) {
             this.hoveredMissingIngredient = stack;
@@ -299,14 +298,13 @@ public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechani
     protected void drawCategoryBar(GuiGraphics graphics, int mouseX, int mouseY) {
         int hoveredCatButton = this.getHoveredCategoryButton(mouseX, mouseY);
 
-        this.preDraw();
-        graphics.blit(TEXTURE, this.categoryButtonsX, this.categoryButtonsY,
-                176, 17 + (hoveredCatButton < 0 ? CATEGORY_BUTTON_HEIGHT : 0), CATEGORY_BUTTON_WIDTH, CATEGORY_BUTTON_HEIGHT);
-        graphics.blit(TEXTURE, this.categoryButtonsX + (CATEGORY_BUTTON_AREA_WIDTH - CATEGORY_BUTTON_WIDTH), this.categoryButtonsY,
-                188, 17 + (hoveredCatButton > 0 ? CATEGORY_BUTTON_HEIGHT : 0), CATEGORY_BUTTON_WIDTH, CATEGORY_BUTTON_HEIGHT);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.categoryButtonsX, this.categoryButtonsY,
+                176, 17 + (hoveredCatButton < 0 ? CATEGORY_BUTTON_HEIGHT : 0), CATEGORY_BUTTON_WIDTH, CATEGORY_BUTTON_HEIGHT, 256, 256);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.categoryButtonsX + (CATEGORY_BUTTON_AREA_WIDTH - CATEGORY_BUTTON_WIDTH), this.categoryButtonsY,
+                188, 17 + (hoveredCatButton > 0 ? CATEGORY_BUTTON_HEIGHT : 0), CATEGORY_BUTTON_WIDTH, CATEGORY_BUTTON_HEIGHT, 256, 256);
 
         if (this.categoryTitle != null) {
-            graphics.drawCenteredString(this.font, this.categoryTitle, this.leftPos + 120, this.topPos + 8, 0xFFFFFF);
+            graphics.drawCenteredString(this.font, this.categoryTitle, this.leftPos + 120, this.topPos + 8, 0xFFFFFFFF);
         }
     }
 
@@ -340,7 +338,6 @@ public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechani
             }
         }
 
-        this.preDraw();
         int maxScroll = this.getMaxRecipeScroll();
 
         int scrollBarX = this.leftPos + 162;
@@ -349,12 +346,11 @@ public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechani
             scrollBarY += (int)((SCROLL_BAR_AREA_HEIGHT - SCROLL_BAR_HEIGHT) * ((float)this.recipeScroll / maxScroll));
         }
 
-        graphics.blit(TEXTURE, scrollBarX, scrollBarY, 227, 0, SCROLL_BAR_WIDTH, SCROLL_BAR_HEIGHT);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, scrollBarX, scrollBarY, 227, 0, SCROLL_BAR_WIDTH, SCROLL_BAR_HEIGHT, 256, 256);
     }
 
     protected void drawRecipeEntry(RecipeEntry entry, GuiGraphics graphics, int x, int y, RecipeButtonState state) {
-        this.preDraw();
-        graphics.blit(TEXTURE, x, y, 176 + (state.ordinal() * RECIPE_BUTTON_SIZE), 0, RECIPE_BUTTON_SIZE, RECIPE_BUTTON_SIZE);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 176 + (state.ordinal() * RECIPE_BUTTON_SIZE), 0, RECIPE_BUTTON_SIZE, RECIPE_BUTTON_SIZE, 256, 256);
 
         var stack = entry.recipe.getResultItem();
         graphics.renderFakeItem(stack, x, y);

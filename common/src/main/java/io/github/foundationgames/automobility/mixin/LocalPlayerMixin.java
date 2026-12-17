@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.foundationgames.automobility.entity.AutomobileEntity;
 import io.github.foundationgames.automobility.platform.Platform;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.Input;
+import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LocalPlayer.class)
 public class LocalPlayerMixin {
     @Shadow
-    public Input input;
+    public ClientInput input;
 
     @Shadow @Final protected Minecraft minecraft;
 
@@ -29,18 +29,18 @@ public class LocalPlayerMixin {
                 vehicle.provideClientInput(
                         Platform.get().controller().accelerating(),
                         Platform.get().controller().braking(),
-                        input.left,
-                        input.right,
+                        input.keyPresses.left(),
+                        input.keyPresses.right(),
                         Platform.get().controller().drifting(),
                         automobility$isSprinting()
                 );
             } else {
                 vehicle.provideClientInput(
-                        input.up,
-                        input.down,
-                        input.left,
-                        input.right,
-                        input.jumping,
+                        input.keyPresses.forward(),
+                        input.keyPresses.backward(),
+                        input.keyPresses.left(),
+                        input.keyPresses.right(),
+                        input.keyPresses.jump(),
                         automobility$isSprinting()
                 );
             }
@@ -49,6 +49,6 @@ public class LocalPlayerMixin {
 
     @Unique
     private boolean automobility$isSprinting() {
-        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), ((KeyMappingAccess) minecraft.options.keySprint).automobility$getKey().getValue());
+        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), ((KeyMappingAccess) minecraft.options.keySprint).automobility$getKey().getValue());
     }
 }
