@@ -47,7 +47,7 @@ public class BaseChestRearAttachment extends BlockRearAttachment {
                 }
             }
 
-            protected boolean isOwnContainer(Player player) {
+            public boolean isOwnContainer(Player player) {
                 if (!(player.containerMenu instanceof ChestMenu)) {
                     return false;
                 } else {
@@ -61,7 +61,7 @@ public class BaseChestRearAttachment extends BlockRearAttachment {
 
     public void open(Player player) {
         if (!player.isSpectator()) {
-            this.viewerManager.incrementOpeners(player, this.world(), this.automobile.blockPosition(), Blocks.AIR.defaultBlockState());
+            this.viewerManager.incrementOpeners(player, this.world(), this.automobile.blockPosition(), Blocks.AIR.defaultBlockState(), player.getContainerInteractionRange());
         }
     }
 

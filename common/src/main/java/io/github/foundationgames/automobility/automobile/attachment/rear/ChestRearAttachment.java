@@ -96,13 +96,17 @@ public class ChestRearAttachment extends BaseChestRearAttachment implements Cont
     }
 
     @Override
-    public void startOpen(Player player) {
-        this.open(player);
+    public void startOpen(net.minecraft.world.entity.ContainerUser user) {
+        if (user.getLivingEntity() instanceof Player player) {
+            this.open(player);
+        }
     }
 
     @Override
-    public void stopOpen(Player player) {
-        this.close(player);
+    public void stopOpen(net.minecraft.world.entity.ContainerUser user) {
+        if (user.getLivingEntity() instanceof Player player) {
+            this.close(player);
+        }
     }
 
     @Override
