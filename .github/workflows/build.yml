@@ -24,6 +24,9 @@ jobs:
           chmod +x ./gradlew
           set -o pipefail
           ./gradlew :fabric:build --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
+      - name: inspect
+        if: always()
+        run: bash .port/inspect.sh "$RUNNER_TEMP/api.txt" || true
       - name: upload jar
         if: success()
         uses: actions/upload-artifact@v4
@@ -34,7 +37,7 @@ jobs:
         if: always()
         run: |
           mkdir "$RUNNER_TEMP/logs" && cd "$RUNNER_TEMP/logs"
-          cp ../build.log .
+          cp ../build.log ../api.txt . || true
           echo "${{ github.sha }} ${{ job.status }}" > status.txt
           git init -q -b port-logs
           git add .
