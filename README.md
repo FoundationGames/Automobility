@@ -1,12 +1,14 @@
 ![Automobility](./md/banner.png)
 
+### THIS MOD IS JUST A REFABRICATED VERSION
+This minecraft mod is not ENTIRELY mine, so credits to the original developer who originally created this mod.
+
 ### A Minecraft mod adding customizable vehicles.
 **Automobility is currently in BETA!** <br/>
 The mod isn't feature-complete, and any feature requests would be greatly appreciated. Discuss features on the mod's GitHub Discussions page, or in the [Discord](https://discord.gg/7Aw3y4RtY9).
 
-## Available for Fabric and NeoForge
+## Available for Fabric
 - Requires **[Fabric API](https://modrinth.com/mod/fabric-api)** (Fabric)
-- No additional mods required for NeoForge
 
 **Currently maintained for version 1.21.1, older versions are retired.**
 
