@@ -1,7 +1,7 @@
-![Automobility](./md/banner.png)
-
 ### THIS MOD IS JUST A REFABRICATED VERSION
 This minecraft mod is not ENTIRELY mine, so credits to the original developer who originally created this mod.
+
+![Automobility](./md/banner.png)
 
 ### A Minecraft mod adding customizable vehicles.
 **Automobility is currently in BETA!** <br/>
