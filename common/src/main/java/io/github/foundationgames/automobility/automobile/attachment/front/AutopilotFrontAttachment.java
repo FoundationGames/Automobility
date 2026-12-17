@@ -241,14 +241,14 @@ public class AutopilotFrontAttachment extends FrontAttachment {
         super.readNbt(nbt, reg);
 
         if (nbt.contains("Command")) {
-            this.currentHeading = AutopilotSignBlock.Heading.fromNbt(nbt.getCompound("Command"));
+            this.currentHeading = AutopilotSignBlock.Heading.fromNbt(nbt.getCompoundOrEmpty("Command"));
         } else {
             this.currentHeading = null;
         }
 
-        this.headingTimeLimit = nbt.getInt("timeout");
-        this.honkTimer = nbt.getInt("honk_time");
-        this.impatience = nbt.getInt("impatience");
+        this.headingTimeLimit = nbt.getIntOr("timeout", 0);
+        this.honkTimer = nbt.getIntOr("honk_time", 0);
+        this.impatience = nbt.getIntOr("impatience", 0);
 
         this.stopsFor.clear();
         var stopsFor = nbt.getList("StopsFor", StringTag.TAG_STRING);

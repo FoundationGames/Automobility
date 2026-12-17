@@ -17,6 +17,8 @@ FriendlyByteBuf
 VehicleEntity
 AbstractBoat
 Level
+Mob
+InterpolationHandler
 Player
 ServerPlayer
 ItemUseAnimation

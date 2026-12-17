@@ -185,7 +185,7 @@ public class AutomobileAssemblerBlockEntity extends BlockEntity implements Rende
 
             level.players().forEach(p -> {
                 if (p instanceof ServerPlayer player && p.blockPosition().distSqr(this.worldPosition) < 80000) {
-                    player.connection.send(new ClientboundLevelParticlesPacket(ParticleTypes.EXPLOSION, false, pos.x, pos.y + 0.47, pos.z, 0, 0, 0, 0, 1));
+                    player.connection.send(new ClientboundLevelParticlesPacket(ParticleTypes.EXPLOSION, false, false, pos.x, pos.y + 0.47, pos.z, 0, 0, 0, 0, 1));
                 }
             });
             level.playSound(null, this.worldPosition, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.23f, 0.5f);
@@ -239,31 +239,34 @@ public class AutomobileAssemblerBlockEntity extends BlockEntity implements Rende
     }
 
     @Override
-    protected void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
-        super.loadAdditional(nbt, registries);
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput valueInput) {
+        super.loadAdditional(valueInput);
+        var registries = valueInput.lookup();
+        var nbt = valueInput.read(com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
 
         this.frame = registries.lookupOrThrow(AutomobileFrame.REGISTRY)
-                .get(ResourceKey.create(AutomobileFrame.REGISTRY, Identifier.tryParse(nbt.getString("frame"))))
+                .get(ResourceKey.create(AutomobileFrame.REGISTRY, Identifier.tryParse(nbt.getStringOr("frame", ""))))
                 .map(r -> (Holder<AutomobileFrame>)r)
                 .orElseGet(() -> Holder.direct(AutomobileFrame.EMPTY));
         this.engine = registries.lookupOrThrow(AutomobileEngine.REGISTRY)
-                .get(ResourceKey.create(AutomobileEngine.REGISTRY, Identifier.tryParse(nbt.getString("engine"))))
+                .get(ResourceKey.create(AutomobileEngine.REGISTRY, Identifier.tryParse(nbt.getStringOr("engine", ""))))
                 .map(r -> (Holder<AutomobileEngine>)r)
                 .orElseGet(() -> Holder.direct(AutomobileEngine.EMPTY));
 
-        var wheelNbt = nbt.getCompound("wheels");
+        var wheelNbt = nbt.getCompoundOrEmpty("wheels");
         this.wheel = registries.lookupOrThrow(AutomobileWheel.REGISTRY)
-                .get(ResourceKey.create(AutomobileWheel.REGISTRY, Identifier.tryParse(wheelNbt.getString("type"))))
+                .get(ResourceKey.create(AutomobileWheel.REGISTRY, Identifier.tryParse(wheelNbt.getStringOr("type", ""))))
                 .map(r -> (Holder<AutomobileWheel>)r)
                 .orElseGet(() -> Holder.direct(AutomobileWheel.EMPTY));
-        this.wheelCount = wheelNbt.getInt("count");
+        this.wheelCount = wheelNbt.getIntOr("count", 0);
 
         onComponentsUpdated();
     }
 
     @Override
-    protected void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
-        super.saveAdditional(nbt, registries);
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+        super.saveAdditional(output);
+        var nbt = new CompoundTag();
 
         this.frame.unwrapKey().ifPresent(k -> nbt.putString("frame", k.identifier().toString()));
         this.engine.unwrapKey().ifPresent(k -> nbt.putString("engine", k.identifier().toString()));
@@ -272,6 +275,7 @@ public class AutomobileAssemblerBlockEntity extends BlockEntity implements Rende
         this.wheel.unwrapKey().ifPresent(k -> wheelNbt.putString("type", k.identifier().toString()));
         wheelNbt.putInt("count", this.wheelCount);
         nbt.put("wheels", wheelNbt);
+        output.store(com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC), nbt);
     }
 
     @Nullable
@@ -283,7 +287,7 @@ public class AutomobileAssemblerBlockEntity extends BlockEntity implements Rende
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         var nbt = new CompoundTag();
-        this.saveAdditional(nbt, registries);
+        this.nbt.merge(this.saveCustomOnly(registries));
         return nbt;
     }
 

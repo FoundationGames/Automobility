@@ -243,52 +243,52 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
     }
 
     @Override
-    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
-        var nbt = input.read(com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput valueInput) {
+        var nbt = valueInput.read(com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
         var reg = this.registryAccess();
         setComponents(
-                reg.lookupOrThrow(AutomobileFrame.REGISTRY).getHolder(Identifier.tryParse(nbt.getString("frame")))
+                reg.lookupOrThrow(AutomobileFrame.REGISTRY).get(Identifier.tryParse(nbt.getStringOr("frame", "")))
                         .map(r -> (Holder<AutomobileFrame>)r).orElseGet(() -> Holder.direct(AutomobileFrame.EMPTY)),
-                reg.lookupOrThrow(AutomobileWheel.REGISTRY).getHolder(Identifier.tryParse(nbt.getString("wheels")))
+                reg.lookupOrThrow(AutomobileWheel.REGISTRY).get(Identifier.tryParse(nbt.getStringOr("wheels", "")))
                         .map(r -> (Holder<AutomobileWheel>)r).orElseGet(() -> Holder.direct(AutomobileWheel.EMPTY)),
-                reg.lookupOrThrow(AutomobileEngine.REGISTRY).getHolder(Identifier.tryParse(nbt.getString("engine")))
+                reg.lookupOrThrow(AutomobileEngine.REGISTRY).get(Identifier.tryParse(nbt.getStringOr("engine", "")))
                         .map(r -> (Holder<AutomobileEngine>)r).orElseGet(() -> Holder.direct(AutomobileEngine.EMPTY))
         );
 
-        var rAtt = nbt.getCompound("rearAttachment");
+        var rAtt = nbt.getCompoundOrEmpty("rearAttachment");
         setRearAttachment(RearAttachment.fromNbt(rAtt));
         rearAttachment.readNbt(rAtt, this.level().registryAccess());
 
-        var fAtt = nbt.getCompound("frontAttachment");
+        var fAtt = nbt.getCompoundOrEmpty("frontAttachment");
         setFrontAttachment(FrontAttachment.fromNbt(fAtt));
         frontAttachment.readNbt(fAtt, this.level().registryAccess());
 
-        engineSpeed = nbt.getFloat("engineSpeed");
-        boostSpeed = nbt.getFloat("boostSpeed");
-        boostTimer = nbt.getInt("boostTimer");
-        boostPower = nbt.getFloat("boostPower");
-        speedDirection = nbt.getFloat("speedDirection");
-        vSpeed = nbt.getFloat("verticalSpeed");
-        hSpeed = nbt.getFloat("horizontalSpeed");
-        addedVelocity = AUtils.v3dFromNbt(nbt.getCompound("addedVelocity"));
-        lastVelocity = AUtils.v3dFromNbt(nbt.getCompound("lastVelocity"));
-        angularSpeed = nbt.getFloat("angularSpeed");
-        steering = nbt.getFloat("steering");
-        wheelAngle = nbt.getFloat("wheelAngle");
-        drifting = nbt.getBoolean("drifting");
-        driftDir = nbt.getInt("driftDir");
-        burningOut = nbt.getBoolean("burningOut");
-        honking = nbt.getBoolean("honking");
-        turboCharge = nbt.getInt("turboCharge");
-        input.accelerating = nbt.getBoolean("accelerating");
-        input.braking = nbt.getBoolean("braking");
-        input.steering = nbt.getFloat("steeringInput");
-        input.holdingDrift = nbt.getBoolean("holdingDrift");
-        input.holdingHorn = nbt.getBoolean("holdingHorn");
-        fallTicks = nbt.getInt("fallTicks");
-        despawnTime = nbt.getInt("despawnTime");
-        despawnCountdown = nbt.getInt("despawnCountdown");
-        decorative = nbt.getBoolean("decorative");
+        engineSpeed = nbt.getFloatOr("engineSpeed", 0f);
+        boostSpeed = nbt.getFloatOr("boostSpeed", 0f);
+        boostTimer = nbt.getIntOr("boostTimer", 0);
+        boostPower = nbt.getFloatOr("boostPower", 0f);
+        speedDirection = nbt.getFloatOr("speedDirection", 0f);
+        vSpeed = nbt.getFloatOr("verticalSpeed", 0f);
+        hSpeed = nbt.getFloatOr("horizontalSpeed", 0f);
+        addedVelocity = AUtils.v3dFromNbt(nbt.getCompoundOrEmpty("addedVelocity"));
+        lastVelocity = AUtils.v3dFromNbt(nbt.getCompoundOrEmpty("lastVelocity"));
+        angularSpeed = nbt.getFloatOr("angularSpeed", 0f);
+        steering = nbt.getFloatOr("steering", 0f);
+        wheelAngle = nbt.getFloatOr("wheelAngle", 0f);
+        drifting = nbt.getBooleanOr("drifting", false);
+        driftDir = nbt.getIntOr("driftDir", 0);
+        burningOut = nbt.getBooleanOr("burningOut", false);
+        honking = nbt.getBooleanOr("honking", false);
+        turboCharge = nbt.getIntOr("turboCharge", 0);
+        input.accelerating = nbt.getBooleanOr("accelerating", false);
+        input.braking = nbt.getBooleanOr("braking", false);
+        input.steering = nbt.getFloatOr("steeringInput", 0f);
+        input.holdingDrift = nbt.getBooleanOr("holdingDrift", false);
+        input.holdingHorn = nbt.getBooleanOr("holdingHorn", false);
+        fallTicks = nbt.getIntOr("fallTicks", 0);
+        despawnTime = nbt.getIntOr("despawnTime", 0);
+        despawnCountdown = nbt.getIntOr("despawnCountdown", 0);
+        decorative = nbt.getBooleanOr("decorative", false);
     }
 
     @Override
@@ -628,13 +628,12 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
     }
 
     public void updateCullingBox() {
-        this.cullingBox = super.getBoundingBoxForCulling();
+        this.cullingBox = this.getBoundingBox();
         for (var hitbox : this.hitboxes) {
             this.cullingBox = this.cullingBox.minmax(hitbox.getBoundingBox());
         }
     }
 
-    @Override
     public AABB getBoundingBoxForCulling() {
         return this.cullingBox;
     }
@@ -1203,6 +1202,11 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
     }
 
     @Override
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        return false;
+    }
+
+    @Override
     public boolean causeFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
         return false; // Riders shouldn't take fall damage
     }
@@ -1630,14 +1634,14 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
                     if (!level().isClientSide()) {
                         this.getFirstPassenger().stopRiding();
                     }
-                    return InteractionResult.sidedSuccess(level().isClientSide);
+                    return InteractionResult.SUCCESS;
                 }
                 return InteractionResult.PASS;
             }
             if (!level().isClientSide()) {
                 player.startRiding(this);
             }
-            return InteractionResult.sidedSuccess(level().isClientSide());
+            return InteractionResult.SUCCESS;
         }
 
         return InteractionResult.PASS;
@@ -1651,6 +1655,7 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
     public void positionRider(Entity passenger, Entity.MoveFunction moveFunc) {
         if (getFrame() == null) {
             super.positionRider(passenger, moveFunc);
+            return;
         }
 
         var attPoint = passenger.getVehicleAttachmentPoint(this);
