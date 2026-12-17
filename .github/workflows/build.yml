@@ -16,6 +16,9 @@ jobs:
         with:
           java-version: 21
           distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - name: build
         run: |
           chmod +x ./gradlew

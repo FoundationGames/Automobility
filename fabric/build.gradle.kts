@@ -30,7 +30,8 @@ dependencies {
     include("de.javagl:obj:0.4.0")
 
     // Controlify
-    modCompileOnly("dev.isxander:controlify:${rootProject.properties["controlify_version"]}-fabric")
+    // Disabled until the integration is ported
+    // modCompileOnly("dev.isxander:controlify:${rootProject.properties["controlify_version"]}-fabric")
 
     implementation(project.project(":common").sourceSets.getByName("main").output)
 }
@@ -58,6 +59,7 @@ tasks {
     withType<JavaCompile> {
         // include common code in compiled jar
         source(project(":common").sourceSets.main.get().allSource)
+        exclude("**/controller/controlify/**")
     }
 
     // put all artifacts in the right directory
