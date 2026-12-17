@@ -1,5 +1,6 @@
 ### THIS MOD IS JUST A REFABRICATED VERSION
-This minecraft mod is not ENTIRELY mine, so credits to the original developer who originally created this mod.
+- This minecraft mod is not ENTIRELY mine, so credits to the original developer who originally created this mod.
+- NeoForge is unavailable, since this project is only focused on Fabric!
 
 ![Automobility](./md/banner.png)
 
