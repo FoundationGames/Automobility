@@ -6,6 +6,6 @@ for j in $jars; do unzip -Z1 "$j" 2>/dev/null | grep '\.class$' | sed "s|\$| $j|
 grep -v '^#' .port/inspect.txt | grep . | while read -r pat; do
   echo "=== $pat" >> "$out"
   grep -E "(^|/)${pat}\.class " /tmp/idx | grep -Ev ' .*(intermediary|official)' | sort -u -k1,1 | head -8 | while read -r cls jar; do
-    javap -protected -cp "$jar" "${cls%.class}" >> "$out" 2>&1
+    javap $( [ "$pat" = SpecialModelRenderers ] && echo -p || echo -protected ) -cp "$jar" "${cls%.class}" >> "$out" 2>&1
   done
 done

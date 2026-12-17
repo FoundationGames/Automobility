@@ -163,3 +163,7 @@ BlockRenderLayerMap
 ColorProviderRegistry
 ItemTintSources
 SpecialModelRendererEvents
+BlockStateResolver\$Context
+SpecialModelRenderers
+Direction
+ExtraCodecs\$LateBoundIdMapper
