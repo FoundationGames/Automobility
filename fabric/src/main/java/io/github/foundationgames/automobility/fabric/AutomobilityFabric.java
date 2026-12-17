@@ -18,6 +18,8 @@ import net.minecraft.resources.ResourceKey;
 public class AutomobilityFabric implements ModInitializer {
     @Override
     public void onInitialize() {
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(
+                io.github.foundationgames.automobility.recipe.AutoMechanicTableRecipeSerializer.INSTANCE);
         FabricPlatform.init();
         Automobility.initDynamicRegistries(new Automobility.DynamicRegistryRegistrar() {
             @Override

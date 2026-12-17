@@ -46,10 +46,11 @@ public class FabricGeometryBuilder implements GeometryBuilder {
         float u1 = sprite.getU1();
         float v0 = sprite.getV0();
         float v1 = sprite.getV1();
-        quads.spriteColor(index, 0, color);
-        quads.sprite(index, 0, u0 + ((u1 - u0) * u), v0 + ((v1 - v0) * v));
+        quads.color(index, color);
+        quads.uv(index, u0 + ((u1 - u0) * u), v0 + ((v1 - v0) * v));
 
         if (++index >= 4) {
+            quads.renderLayer(net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
             quads.emit();
             index = 0;
         }

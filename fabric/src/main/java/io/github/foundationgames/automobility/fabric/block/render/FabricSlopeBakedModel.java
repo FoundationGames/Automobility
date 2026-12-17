@@ -1,56 +1,55 @@
 package io.github.foundationgames.automobility.fabric.block.render;
 
 import io.github.foundationgames.automobility.block.model.SlopeBakedModel;
-import io.github.foundationgames.automobility.block.model.SlopeUnbakedModel;
-import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
-import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
+import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.renderer.v1.model.FabricBlockStateModel;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
-import java.util.Map;
-import java.util.function.Supplier;
+import java.util.List;
+import java.util.function.Predicate;
 
-public class FabricSlopeBakedModel extends SlopeBakedModel implements FabricBakedModel {
-    public FabricSlopeBakedModel(TextureAtlasSprite frame, Map<BlockState, TextureAtlasSprite> frameTexOverrides, @Nullable TextureAtlasSprite plateInner,
-                                 @Nullable TextureAtlasSprite plateOuter, ModelState settings, SlopeUnbakedModel.Type type) {
-        super(frame, frameTexOverrides, plateInner, plateOuter, settings, type);
+public class FabricSlopeBakedModel implements BlockStateModel, FabricBlockStateModel {
+    private final SlopeBakedModel geometry;
+    private final Matrix4f rotation;
+
+    public FabricSlopeBakedModel(SlopeBakedModel geometry, Matrix4f rotation) {
+        this.geometry = geometry;
+        this.rotation = rotation;
     }
 
     @Override
-    public boolean isVanillaAdapter() {
-        return false;
+    public void collectParts(RandomSource random, List<BlockModelPart> parts) {
     }
 
     @Override
-    public void emitBlockQuads(BlockAndTintGetter level, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
-        var geo = new FabricGeometryBuilder(context.getEmitter(), this.settings.getRotation().getMatrix());
-        var frameSprite = this.getFrameSprite(level, pos);
-        int frameColor = this.getFrameColor(level, pos);
+    public TextureAtlasSprite particleIcon() {
+        return this.geometry.getFrameSprite(null, null);
+    }
+
+    @Override
+    public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state,
+                          RandomSource random, Predicate<Direction> cullTest) {
+        var geo = new FabricGeometryBuilder(emitter, this.rotation);
+        boolean left = false;
+        boolean right = false;
 
         if (state.getBlock() instanceof HorizontalDirectionalBlock) {
             var dir = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-            this.buildSlopeGeometry(frameSprite, geo, frameColor,
-                    level.getBlockState(pos.relative(dir.getCounterClockWise(Direction.Axis.Y))) == state,
-                    level.getBlockState(pos.relative(dir.getClockWise(Direction.Axis.Y))) == state);
-        } else {
-            this.buildSlopeGeometry(frameSprite, geo, frameColor, false, false);
+            left = level.getBlockState(pos.relative(dir.getCounterClockWise(Direction.Axis.Y))) == state;
+            right = level.getBlockState(pos.relative(dir.getClockWise(Direction.Axis.Y))) == state;
         }
-    }
 
-    @Override
-    public void emitItemQuads(ItemStack stack, Supplier<RandomSource> randomSupplier, RenderContext context) {
-        var geo = new FabricGeometryBuilder(context.getEmitter(), this.settings.getRotation().getMatrix());
-
-        this.buildSlopeGeometry(this.getFrameSprite(null, null), geo,
-                this.getFrameColor(null, null), false, false);
+        this.geometry.buildSlopeGeometry(this.geometry.getFrameSprite(level, pos), geo,
+                this.geometry.getFrameColor(level, pos), left, right);
     }
 }

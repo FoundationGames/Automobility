@@ -2,42 +2,30 @@ package io.github.foundationgames.automobility.block.model;
 
 import io.github.foundationgames.automobility.platform.Platform;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 
-public class SlopeBakedModel implements BakedModel {
-    public static Factory impl = SlopeBakedModel::new;
-
+public class SlopeBakedModel {
     private final Map<BlockState, TextureAtlasSprite> frameTexOverrides;
 
     protected final @Nullable TextureAtlasSprite plateInner;
     protected final @Nullable TextureAtlasSprite plateOuter;
-    protected final ModelState settings;
-    protected final SlopeUnbakedModel.Type type;
+        protected final SlopeUnbakedModel.Type type;
     private final TextureAtlasSprite frame;
 
     public SlopeBakedModel(TextureAtlasSprite frame, Map<BlockState, TextureAtlasSprite> frameTexOverrides, @Nullable TextureAtlasSprite plateInner,
-                           @Nullable TextureAtlasSprite plateOuter, ModelState settings, SlopeUnbakedModel.Type type) {
+                           @Nullable TextureAtlasSprite plateOuter, SlopeUnbakedModel.Type type) {
         this.frame = frame;
         this.frameTexOverrides = frameTexOverrides;
         this.plateInner = plateInner;
         this.plateOuter = plateOuter;
-        this.settings = settings;
         this.type = type;
     }
 
@@ -49,7 +37,7 @@ public class SlopeBakedModel implements BakedModel {
                 return frameTexOverrides.get(blockBelow);
             }
             if (!blockBelow.isAir() && blockBelow.isCollisionShapeFullBlock(level, pos)) {
-                return Minecraft.getInstance().getBlockRenderer().getBlockModel(blockBelow).getParticleIcon();
+                return Minecraft.getInstance().getBlockRenderer().getBlockModel(blockBelow).particleIcon();
             }
         }
 
@@ -198,50 +186,5 @@ public class SlopeBakedModel implements BakedModel {
                 .vertex(0, rise, 0, null, -1, 0, 0, plateOuter, 0.9375f, 1)
                 .vertex(0, rise + height, 1, null, -1, 0, 0, plateOuter, 0.9375f, 0)
         ;
-    }
-
-    @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, RandomSource randomSource) {
-        return Collections.emptyList();
-    }
-
-    @Override
-    public boolean useAmbientOcclusion() {
-        return true;
-    }
-
-    @Override
-    public boolean isGui3d() {
-        return true;
-    }
-
-    @Override
-    public boolean usesBlockLight() {
-        return true;
-    }
-
-    @Override
-    public boolean isCustomRenderer() {
-        return false;
-    }
-
-    @Override
-    public TextureAtlasSprite getParticleIcon() {
-        return this.getFrameSprite(null, null);
-    }
-
-    @Override
-    public ItemTransforms getTransforms() {
-        return ItemTransforms.NO_TRANSFORMS;
-    }
-
-    @Override
-    public ItemOverrides getOverrides() {
-        return ItemOverrides.EMPTY;
-    }
-
-    public interface Factory {
-        SlopeBakedModel create(TextureAtlasSprite frame, Map<BlockState, TextureAtlasSprite> frameTexOverrides, @Nullable TextureAtlasSprite plateInner,
-                               @Nullable TextureAtlasSprite plateOuter, ModelState settings, SlopeUnbakedModel.Type type);
     }
 }

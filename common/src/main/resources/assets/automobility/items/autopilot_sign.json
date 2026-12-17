@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "automobility:block/autopilot_sign_stop"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "automobility:item/autopilot_sign"
+    }
+  }
+}

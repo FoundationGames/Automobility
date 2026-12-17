@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "automobility:item/automobile_engine",
+    "model": {
+      "type": "automobility:automobility",
+      "kind": "engine"
+    }
+  }
+}

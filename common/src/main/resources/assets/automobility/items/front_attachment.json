@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "automobility:item/front_attachment",
+    "model": {
+      "type": "automobility:automobility",
+      "kind": "front_attachment"
+    }
+  }
+}
