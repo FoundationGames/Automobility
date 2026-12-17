@@ -1,6 +1,6 @@
 plugins {
 	id("java")
-	id("fabric-loom") version "1.9-SNAPSHOT" apply false
+	id("fabric-loom") version "1.14-SNAPSHOT" apply false
 }
 
 allprojects {
@@ -47,6 +47,7 @@ subprojects {
 		withType<JavaCompile> {
 			options.encoding = "UTF-8"
 			options.release.set(21)
+			options.compilerArgs.addAll(listOf("-Xmaxerrs", "5000"))
 		}
 		withType<GenerateModuleMetadata>().configureEach {
 			enabled = false
