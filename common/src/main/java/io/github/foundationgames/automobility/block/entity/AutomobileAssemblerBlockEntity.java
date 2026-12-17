@@ -211,6 +211,11 @@ public class AutomobileAssemblerBlockEntity extends BlockEntity implements Rende
         this.clear();
     }
 
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        this.dropParts();
+    }
+
     public void clear() {
         this.frame = Holder.direct(AutomobileFrame.EMPTY);
         this.wheel = Holder.direct(AutomobileWheel.EMPTY);
@@ -287,7 +292,7 @@ public class AutomobileAssemblerBlockEntity extends BlockEntity implements Rende
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         var nbt = new CompoundTag();
-        this.nbt.merge(this.saveCustomOnly(registries));
+        nbt.merge(this.saveCustomOnly(registries));
         return nbt;
     }
 

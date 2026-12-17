@@ -103,14 +103,16 @@ public class BannerPostRearAttachment extends RearAttachment {
     public void writeNbt(CompoundTag nbt, HolderLookup.Provider registry) {
         super.writeNbt(nbt, registry);
 
-        nbt.put("Banner", this.inventory.createTag(registry));
+        var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, registry);
+        this.inventory.storeAsItemList(output.list("Banner", ItemStack.CODEC));
+        nbt.merge(output.buildResult());
     }
 
     @Override
     public void readNbt(CompoundTag nbt, HolderLookup.Provider registry) {
         super.readNbt(nbt, registry);
 
-        this.inventory.fromTag(nbt.getList("Banner", Tag.TAG_COMPOUND), registry);
+        this.inventory.fromItemList(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, registry, nbt).listOrEmpty("Banner", ItemStack.CODEC));
     }
 
     @Override

@@ -42,3 +42,13 @@ GuiGraphics
 SpecialModelRenderer
 CreativeModeTab
 KeyMapping
+ContainerOpenersCounter
+ContainerUser
+ContainerHelper
+RecipeBookCategories
+PlacementInfo
+Ingredient
+ItemStackTemplate
+TooltipProvider
+TooltipDisplay
+BannerPatternLayers

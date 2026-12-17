@@ -147,8 +147,16 @@ public class HitboxEntity extends Entity implements EntityWithContainer {
         return !this.isRemoved();
     }
 
+    // Hitboxes follow their automobile, so network position updates are ignored
+    private final net.minecraft.world.entity.InterpolationHandler interpolation = new net.minecraft.world.entity.InterpolationHandler(this) {
+        @Override
+        public void interpolateTo(net.minecraft.world.phys.Vec3 target, float yaw, float pitch) {
+        }
+    };
+
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+    public net.minecraft.world.entity.InterpolationHandler getInterpolation() {
+        return this.interpolation;
     }
 
     @Override

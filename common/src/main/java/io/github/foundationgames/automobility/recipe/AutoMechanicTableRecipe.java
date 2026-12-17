@@ -66,28 +66,33 @@ public class AutoMechanicTableRecipe implements Recipe<ContainerRecipeInput>, Co
         return this.result.copy();
     }
 
-    @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return true;
-    }
-
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider var1) {
-        return getResultItem();
-    }
-
     public ItemStack getResultItem() {
         return this.result;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<AutoMechanicTableRecipe> getSerializer() {
         return AutoMechanicTableRecipeSerializer.INSTANCE;
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<AutoMechanicTableRecipe> getType() {
         return TYPE;
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
+    public net.minecraft.world.item.crafting.PlacementInfo placementInfo() {
+        return net.minecraft.world.item.crafting.PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public net.minecraft.world.item.crafting.RecipeBookCategory recipeBookCategory() {
+        return net.minecraft.world.item.crafting.RecipeBookCategories.CRAFTING_MISC;
     }
 
     public void forMissingIngredients(ContainerRecipeInput inv, Consumer<Ingredient> action) {

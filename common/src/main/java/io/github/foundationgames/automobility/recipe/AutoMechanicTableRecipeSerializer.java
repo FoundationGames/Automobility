@@ -20,7 +20,7 @@ public class AutoMechanicTableRecipeSerializer implements RecipeSerializer<AutoM
     public static final AutoMechanicTableRecipeSerializer INSTANCE = new AutoMechanicTableRecipeSerializer();
 
     public static final Codec<ItemStack> AUTO_COMPONENT_STACK = RecordCodecBuilder.create(inst -> inst.group(
-            ItemStack.ITEM_NON_AIR_CODEC.fieldOf("item").forGetter(ItemStack::getItemHolder),
+            net.minecraft.world.item.Item.CODEC.fieldOf("item").forGetter((ItemStack s) -> s.getItemHolder()),
             Codec.INT.optionalFieldOf("count", 1).forGetter(ItemStack::getCount),
             Identifier.CODEC.fieldOf("component").forGetter(s -> {
                 var item = s.getItem();

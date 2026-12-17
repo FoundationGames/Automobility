@@ -1290,8 +1290,19 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
         this.automobileOnGround |= otherColliders.stream().anyMatch(col -> col.boxIntersects(groundBox));
     }
 
+    private final net.minecraft.world.entity.InterpolationHandler interpolation = new net.minecraft.world.entity.InterpolationHandler(this) {
+        @Override
+        public void interpolateTo(Vec3 target, float yaw, float pitch) {
+            AutomobileEntity.this.trackPosition(target.x, target.y, target.z, yaw);
+        }
+    };
+
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
+    public net.minecraft.world.entity.InterpolationHandler getInterpolation() {
+        return this.interpolation;
+    }
+
+    private void trackPosition(double x, double y, double z, float yaw) {
         this.trackedX = x;
         this.trackedY = y;
         this.trackedZ = z;
