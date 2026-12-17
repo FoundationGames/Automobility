@@ -22,7 +22,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
@@ -34,16 +34,16 @@ import java.util.Map;
 import java.util.Optional;
 
 public class AutomobileModels implements ResourceManagerReloadListener {
-    public static final ResourceLocation RELOADER_ID = Automobility.rl("automobile_models");
-    private static final ResourceLocation EMPTY = Automobility.rl("empty");
+    public static final Identifier RELOADER_ID = Automobility.rl("automobile_models");
+    private static final Identifier EMPTY = Automobility.rl("empty");
     public static final Gson GSON = new Gson();
 
     private static Model skidEffect = new EmptyModel();
     private static Model exhaustFumes = new EmptyModel();
 
-    private static final Map<ResourceLocation, ModelDefinition> modelDefinitions = new HashMap<>();
+    private static final Map<Identifier, ModelDefinition> modelDefinitions = new HashMap<>();
     private static EntityRendererProvider.Context modelProvider = null;
-    private static final Map<ResourceLocation, Model> models = new HashMap<>();
+    private static final Map<Identifier, Model> models = new HashMap<>();
 
     public static final ModelDefinition FRAME_STANDARD = ModelDefinition.ofYaw(
             ModelType.BASIC, ModelDefinition.RenderMaterial.CUTOUT,
@@ -177,7 +177,7 @@ public class AutomobileModels implements ResourceManagerReloadListener {
         return exhaustFumes;
     }
     
-    public static void register(ResourceLocation location, ModelDefinition model) {
+    public static void register(Identifier location, ModelDefinition model) {
         modelDefinitions.put(location, model);
     }
 
@@ -228,7 +228,7 @@ public class AutomobileModels implements ResourceManagerReloadListener {
         register(Automobility.rl("front_attachment/harvester"), FRONT_ATT_HARVESTER);
     }
 
-    public static Model getModelOrNull(ResourceLocation location) {
+    public static Model getModelOrNull(Identifier location) {
         if (modelProvider == null) {
             return null;
         }
@@ -241,7 +241,7 @@ public class AutomobileModels implements ResourceManagerReloadListener {
         return models.computeIfAbsent(location, l -> def.createModel(modelProvider));
     }
 
-    public static Model getModel(ResourceLocation location) {
+    public static Model getModel(Identifier location) {
         var result = getModelOrNull(location);
         if (result == null) {
             return getEmpty();
@@ -270,7 +270,7 @@ public class AutomobileModels implements ResourceManagerReloadListener {
 
             try (var in = res.open()) {
                 var data = AutomobileModels.readJson(in);
-                data.ifPresent(model -> AutomobileModels.register(ResourceLocation.fromNamespaceAndPath(ns, pt), model));
+                data.ifPresent(model -> AutomobileModels.register(Identifier.fromNamespaceAndPath(ns, pt), model));
             } catch (IOException | ResourceLocationException e) {
                 Automobility.LOG.error(e);
             }

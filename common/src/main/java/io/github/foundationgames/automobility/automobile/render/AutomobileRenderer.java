@@ -11,7 +11,7 @@ import io.github.foundationgames.automobility.entity.AutomobileEntity;
 import io.github.foundationgames.automobility.util.AUtils;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public enum AutomobileRenderer {;
     public static void render(
@@ -65,7 +65,7 @@ public enum AutomobileRenderer {;
         }
 
         VertexConsumer exhaustBuffer = null;
-        ResourceLocation[] exhaustTexes;
+        Identifier[] exhaustTexes;
         if (automobile.getBoostTimer() > 0) {
             exhaustTexes = ExhaustFumesModel.FLAME_TEXTURES;
             int index = (int)(automobile.getTime() % exhaustTexes.length);

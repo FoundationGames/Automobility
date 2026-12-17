@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Objects;
 
 public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechanicTableScreenHandler> {
-    private static final ResourceLocation TEXTURE = Automobility.rl("textures/gui/container/auto_mechanic_table.png");
+    private static final Identifier TEXTURE = Automobility.rl("textures/gui/container/auto_mechanic_table.png");
 
     private static final int RECIPE_BUTTON_SIZE = 17;
     private static final int RECIPE_PANEL_WIDTH = 85;
@@ -51,8 +51,8 @@ public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechani
 
     private int currentCategory = 0;
     private int recipeScroll = 0;
-    private final List<ResourceLocation> orderedCategories = createDefaultCategories();
-    private final Map<ResourceLocation, List<RecipeEntry>> recipes = new HashMap<>();
+    private final List<Identifier> orderedCategories = createDefaultCategories();
+    private final Map<Identifier, List<RecipeEntry>> recipes = new HashMap<>();
 
     private FormattedCharSequence categoryTitle;
     private ItemStack hoveredMissingIngredient = null;
@@ -79,8 +79,8 @@ public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechani
         this.inventoryLabelY = this.topPos + 115;
     }
 
-    private static List<ResourceLocation> createDefaultCategories() {
-        var list = new ArrayList<ResourceLocation>();
+    private static List<Identifier> createDefaultCategories() {
+        var list = new ArrayList<Identifier>();
         list.add(Automobility.rl("frames"));
         list.add(Automobility.rl("engines"));
         list.add(Automobility.rl("wheels"));
@@ -158,7 +158,7 @@ public class AutoMechanicTableScreen extends AbstractContainerScreen<AutoMechani
         this.recipeScroll = 0;
     }
 
-    private FormattedCharSequence createCategoryTitle(ResourceLocation category) {
+    private FormattedCharSequence createCategoryTitle(Identifier category) {
         var translated = I18n.get("part_category."+category.getNamespace()+"."+category.getPath());
         if (this.font.width(translated) > 64) {
             return Component.literal(this.font.plainSubstrByWidth(translated, 57) + "...").getVisualOrderText();

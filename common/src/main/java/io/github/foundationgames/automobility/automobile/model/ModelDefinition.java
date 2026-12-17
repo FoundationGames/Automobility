@@ -6,7 +6,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import org.joml.Vector3f;
@@ -20,12 +20,12 @@ public record ModelDefinition(ModelType type,
                               Vector3f rotation,
                               Vector3f scale
 ) {
-    public static final Codec<ModelLayerLocation> LAYER_CODEC = ResourceLocation.CODEC.xmap(rl -> {
+    public static final Codec<ModelLayerLocation> LAYER_CODEC = Identifier.CODEC.xmap(rl -> {
         int layerStart = rl.getPath().lastIndexOf("/");
         var modelPath = rl.getPath().substring(0, layerStart);
         var layerPath = rl.getPath().substring(layerStart + 1);
-        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(rl.getNamespace(), modelPath), layerPath);
-    }, ml -> ResourceLocation.fromNamespaceAndPath(ml.getModel().getNamespace(), ml.getModel().getPath() + "/" + ml.getLayer()));
+        return new ModelLayerLocation(Identifier.fromNamespaceAndPath(rl.getNamespace(), modelPath), layerPath);
+    }, ml -> Identifier.fromNamespaceAndPath(ml.getModel().getNamespace(), ml.getModel().getPath() + "/" + ml.getLayer()));
 
     public static final Codec<ModelDefinition> CODEC = RecordCodecBuilder.create(inst -> inst.group(
             ModelType.CODEC.fieldOf("type").forGetter(ModelDefinition::type),
@@ -64,9 +64,9 @@ public record ModelDefinition(ModelType type,
         public static final Codec<RenderMaterial> CODEC = StringRepresentable.fromEnum(RenderMaterial::values);
 
         public final String id;
-        public final Function<ResourceLocation, RenderType> renderType;
+        public final Function<Identifier, RenderType> renderType;
 
-        RenderMaterial(String id, Function<ResourceLocation, RenderType> renderType) {
+        RenderMaterial(String id, Function<Identifier, RenderType> renderType) {
             this.id = id;
             this.renderType = renderType;
         }

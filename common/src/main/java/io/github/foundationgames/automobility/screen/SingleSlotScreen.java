@@ -6,11 +6,11 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 public class SingleSlotScreen extends AbstractContainerScreen<SingleSlotScreenHandler> implements MenuAccess<SingleSlotScreenHandler> {
-    private static final ResourceLocation TEXTURE = Automobility.rl("textures/gui/container/single_slot.png");
+    private static final Identifier TEXTURE = Automobility.rl("textures/gui/container/single_slot.png");
 
     public SingleSlotScreen(SingleSlotScreenHandler handler, Inventory inventory, Component title) {
         super(handler, inventory, title);

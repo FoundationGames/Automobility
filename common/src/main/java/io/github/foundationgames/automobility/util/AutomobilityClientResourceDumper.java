@@ -8,7 +8,7 @@ import io.github.foundationgames.automobility.platform.Platform;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,7 +35,7 @@ public class AutomobilityClientResourceDumper {
         }
     }
 
-    public static <R> void dumpJsonResource(String root, String subfolder, ResourceLocation location,
+    public static <R> void dumpJsonResource(String root, String subfolder, Identifier location,
                                             R resource, Codec<R> codec) throws IOException {
         var file = DUMP_DIR.resolve(root).resolve(location.getNamespace()).resolve(subfolder).resolve(location.getPath() + ".json");
         var folder = file.getParent();

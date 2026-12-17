@@ -12,7 +12,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 import java.util.function.Supplier;
@@ -30,9 +30,9 @@ public enum AutomobilityItems {;
             BuiltInRegistries.DATA_COMPONENT_TYPE, Automobility.rl("automobile_data"),
             () -> DataComponentType.<AutomobileData>builder().persistent(AutomobileData.CODEC).build());
 
-    public static final Eventual<DataComponentType<ResourceLocation>> COMPONENT_GENERIC_AUTO_PART = RegistryQueue.register(
+    public static final Eventual<DataComponentType<Identifier>> COMPONENT_GENERIC_AUTO_PART = RegistryQueue.register(
             BuiltInRegistries.DATA_COMPONENT_TYPE, Automobility.rl("automobile_part"),
-            () -> DataComponentType.<ResourceLocation>builder().persistent(ResourceLocation.CODEC).build());
+            () -> DataComponentType.<Identifier>builder().persistent(Identifier.CODEC).build());
 
     public static final Eventual<DataComponentType<ResourceKey<AutomobileFrame>>> COMPONENT_FRAME = RegistryQueue.register(
             BuiltInRegistries.DATA_COMPONENT_TYPE, AutomobileFrame.ID,

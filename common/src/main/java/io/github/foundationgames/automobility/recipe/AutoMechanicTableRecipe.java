@@ -2,7 +2,7 @@ package io.github.foundationgames.automobility.recipe;
 
 import io.github.foundationgames.automobility.Automobility;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -18,24 +18,24 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public class AutoMechanicTableRecipe implements Recipe<ContainerRecipeInput>, Comparable<AutoMechanicTableRecipe> {
-    public static final ResourceLocation ID = Automobility.rl("auto_mechanic_table");
+    public static final Identifier ID = Automobility.rl("auto_mechanic_table");
     public static final RecipeType<AutoMechanicTableRecipe> TYPE = new RecipeType<>() {};
 
-    protected final ResourceLocation category;
+    protected final Identifier category;
     protected final List<Ingredient> ingredients;
     protected final ItemStack result;
     protected final int sortNum;
 
-    public @Nullable ResourceLocation sortId;
+    public @Nullable Identifier sortId;
 
-    public AutoMechanicTableRecipe(ResourceLocation category, List<Ingredient> ingredients, ItemStack result, int sortNum) {
+    public AutoMechanicTableRecipe(Identifier category, List<Ingredient> ingredients, ItemStack result, int sortNum) {
         this.category = category;
         this.ingredients = ingredients;
         this.result = result;
         this.sortNum = sortNum;
     }
 
-    public ResourceLocation getCategory() {
+    public Identifier getCategory() {
         return this.category;
     }
 

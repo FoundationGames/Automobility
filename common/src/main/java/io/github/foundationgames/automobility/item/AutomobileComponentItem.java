@@ -11,7 +11,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +37,7 @@ public abstract class AutomobileComponentItem<T extends AutomobileComponent<T>, 
 
     public abstract T getComponent(ItemStack stack, HolderLookup.Provider registries);
 
-    public abstract ResourceLocation getComponentId(ItemStack stack, T component);
+    public abstract Identifier getComponentId(ItemStack stack, T component);
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
@@ -86,7 +86,7 @@ public abstract class AutomobileComponentItem<T extends AutomobileComponent<T>, 
         }
 
         @Override
-        public ResourceLocation getComponentId(ItemStack stack, T component) {
+        public Identifier getComponentId(ItemStack stack, T component) {
             var key = stack.get(dataComponent.require());
             if (key == null) return Automobility.rl("empty");
 
@@ -131,7 +131,7 @@ public abstract class AutomobileComponentItem<T extends AutomobileComponent<T>, 
         }
 
         @Override
-        public ResourceLocation getComponentId(ItemStack stack, T component) {
+        public Identifier getComponentId(ItemStack stack, T component) {
             return component.getId();
         }
 

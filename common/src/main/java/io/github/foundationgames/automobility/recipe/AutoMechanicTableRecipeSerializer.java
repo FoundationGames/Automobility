@@ -9,7 +9,7 @@ import io.github.foundationgames.automobility.item.AutomobilityItems;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -22,7 +22,7 @@ public class AutoMechanicTableRecipeSerializer implements RecipeSerializer<AutoM
     public static final Codec<ItemStack> AUTO_COMPONENT_STACK = RecordCodecBuilder.create(inst -> inst.group(
             ItemStack.ITEM_NON_AIR_CODEC.fieldOf("item").forGetter(ItemStack::getItemHolder),
             Codec.INT.optionalFieldOf("count", 1).forGetter(ItemStack::getCount),
-            ResourceLocation.CODEC.fieldOf("component").forGetter(s -> {
+            Identifier.CODEC.fieldOf("component").forGetter(s -> {
                 var item = s.getItem();
                 if (item instanceof AutomobileComponentItem.Dynamic<?> cItem) {
                     return cItem.getComponentId(s, null);
@@ -44,7 +44,7 @@ public class AutoMechanicTableRecipeSerializer implements RecipeSerializer<AutoM
     }));
 
     public static final MapCodec<AutoMechanicTableRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-            ResourceLocation.CODEC.fieldOf("category").forGetter(AutoMechanicTableRecipe::getCategory),
+            Identifier.CODEC.fieldOf("category").forGetter(AutoMechanicTableRecipe::getCategory),
             Codec.list(Ingredient.CODEC).fieldOf("ingredients").forGetter(r -> r.ingredients),
             AUTO_COMPONENT_STACK.fieldOf("result").forGetter(AutoMechanicTableRecipe::getResultItem),
             Codec.INT.fieldOf("sortnum").forGetter(r -> r.sortNum)
@@ -54,7 +54,7 @@ public class AutoMechanicTableRecipeSerializer implements RecipeSerializer<AutoM
             StreamCodec.of(AutoMechanicTableRecipeSerializer::toNetwork, AutoMechanicTableRecipeSerializer::fromNetwork);
 
     public static AutoMechanicTableRecipe fromNetwork(RegistryFriendlyByteBuf buf) {
-        var category = ResourceLocation.tryParse(buf.readUtf());
+        var category = Identifier.tryParse(buf.readUtf());
 
         int size = buf.readByte();
         var ingredients = new ArrayList<Ingredient>();

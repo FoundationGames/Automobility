@@ -25,7 +25,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -243,17 +243,17 @@ public class AutomobileAssemblerBlockEntity extends BlockEntity implements Rende
         super.loadAdditional(nbt, registries);
 
         this.frame = registries.lookupOrThrow(AutomobileFrame.REGISTRY)
-                .get(ResourceKey.create(AutomobileFrame.REGISTRY, ResourceLocation.tryParse(nbt.getString("frame"))))
+                .get(ResourceKey.create(AutomobileFrame.REGISTRY, Identifier.tryParse(nbt.getString("frame"))))
                 .map(r -> (Holder<AutomobileFrame>)r)
                 .orElseGet(() -> Holder.direct(AutomobileFrame.EMPTY));
         this.engine = registries.lookupOrThrow(AutomobileEngine.REGISTRY)
-                .get(ResourceKey.create(AutomobileEngine.REGISTRY, ResourceLocation.tryParse(nbt.getString("engine"))))
+                .get(ResourceKey.create(AutomobileEngine.REGISTRY, Identifier.tryParse(nbt.getString("engine"))))
                 .map(r -> (Holder<AutomobileEngine>)r)
                 .orElseGet(() -> Holder.direct(AutomobileEngine.EMPTY));
 
         var wheelNbt = nbt.getCompound("wheels");
         this.wheel = registries.lookupOrThrow(AutomobileWheel.REGISTRY)
-                .get(ResourceKey.create(AutomobileWheel.REGISTRY, ResourceLocation.tryParse(wheelNbt.getString("type"))))
+                .get(ResourceKey.create(AutomobileWheel.REGISTRY, Identifier.tryParse(wheelNbt.getString("type"))))
                 .map(r -> (Holder<AutomobileWheel>)r)
                 .orElseGet(() -> Holder.direct(AutomobileWheel.EMPTY));
         this.wheelCount = wheelNbt.getInt("count");

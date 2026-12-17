@@ -44,7 +44,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -246,11 +246,11 @@ public class AutomobileEntity extends Entity implements RenderableAutomobile, En
     public void readAdditionalSaveData(CompoundTag nbt) {
         var reg = this.registryAccess();
         setComponents(
-                reg.registryOrThrow(AutomobileFrame.REGISTRY).getHolder(ResourceLocation.tryParse(nbt.getString("frame")))
+                reg.registryOrThrow(AutomobileFrame.REGISTRY).getHolder(Identifier.tryParse(nbt.getString("frame")))
                         .map(r -> (Holder<AutomobileFrame>)r).orElseGet(() -> Holder.direct(AutomobileFrame.EMPTY)),
-                reg.registryOrThrow(AutomobileWheel.REGISTRY).getHolder(ResourceLocation.tryParse(nbt.getString("wheels")))
+                reg.registryOrThrow(AutomobileWheel.REGISTRY).getHolder(Identifier.tryParse(nbt.getString("wheels")))
                         .map(r -> (Holder<AutomobileWheel>)r).orElseGet(() -> Holder.direct(AutomobileWheel.EMPTY)),
-                reg.registryOrThrow(AutomobileEngine.REGISTRY).getHolder(ResourceLocation.tryParse(nbt.getString("engine")))
+                reg.registryOrThrow(AutomobileEngine.REGISTRY).getHolder(Identifier.tryParse(nbt.getString("engine")))
                         .map(r -> (Holder<AutomobileEngine>)r).orElseGet(() -> Holder.direct(AutomobileEngine.EMPTY))
         );
 

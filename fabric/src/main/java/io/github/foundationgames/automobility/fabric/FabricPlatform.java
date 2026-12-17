@@ -35,7 +35,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -72,7 +72,7 @@ public class FabricPlatform implements Platform {
     }
 
     @Override
-    public CreativeModeTab creativeTab(ResourceLocation rl, Supplier<ItemStack> icon, CreativeModeTab.DisplayItemsGenerator displayItemsGenerator) {
+    public CreativeModeTab creativeTab(Identifier rl, Supplier<ItemStack> icon, CreativeModeTab.DisplayItemsGenerator displayItemsGenerator) {
         return FabricItemGroup.builder()
                 .icon(icon)
                 .title(Component.translatable("itemGroup." + rl.getNamespace() + "." + rl.getPath()))
@@ -86,7 +86,7 @@ public class FabricPlatform implements Platform {
     }
 
     @Override
-    public void itemModelPredicate(Item item, ResourceLocation id, ItemPropertyFunction predicate) {
+    public void itemModelPredicate(Item item, Identifier id, ItemPropertyFunction predicate) {
         ModelPredicateProviderRegistrySpecificAccessor.callRegister(item, id, predicate::call);
     }
 
@@ -111,12 +111,12 @@ public class FabricPlatform implements Platform {
     }
 
     @Override
-    public void serverSendPacket(ServerPlayer player, ResourceLocation rl, FriendlyByteBuf buf) {
+    public void serverSendPacket(ServerPlayer player, Identifier rl, FriendlyByteBuf buf) {
         ServerPlayNetworking.send(player, new AutomobilityPacketPayload(rl, AUtils.arrayOf(buf)));
     }
 
     @Override
-    public void clientSendPacket(ResourceLocation rl, FriendlyByteBuf buf) {
+    public void clientSendPacket(Identifier rl, FriendlyByteBuf buf) {
         ClientPlayNetworking.send(new AutomobilityPacketPayload(rl, AUtils.arrayOf(buf)));
     }
 
@@ -135,7 +135,7 @@ public class FabricPlatform implements Platform {
     }
 
     @Override
-    public void registerDataSerializer(ResourceLocation id, EntityDataSerializer<?> serializer) {
+    public void registerDataSerializer(Identifier id, EntityDataSerializer<?> serializer) {
         EntityDataSerializers.registerSerializer(serializer);
     }
 

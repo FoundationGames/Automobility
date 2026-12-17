@@ -10,7 +10,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Vector3f;
 
 import java.util.List;
@@ -24,7 +24,7 @@ public class BaseModel extends Model {
     protected final Vector3f scale;
 
     public static final ModelPart PART_EMPTY = new ModelPart(List.of(), Map.of());
-    public static final ResourceLocation TEXTURE_SOLID = Automobility.rl("textures/solid.png");
+    public static final Identifier TEXTURE_SOLID = Automobility.rl("textures/solid.png");
 
     public BaseModel(EntityRendererProvider.Context ctx,
                      ModelDefinition.RenderMaterial material,

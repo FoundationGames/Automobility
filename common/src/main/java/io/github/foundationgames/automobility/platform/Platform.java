@@ -17,7 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -56,11 +56,11 @@ public interface Platform {
         return GlobalPlatformInstance.INSTANCE;
     }
 
-    CreativeModeTab creativeTab(ResourceLocation rl, Supplier<ItemStack> icon, CreativeModeTab.DisplayItemsGenerator displayItemsGenerator);
+    CreativeModeTab creativeTab(Identifier rl, Supplier<ItemStack> icon, CreativeModeTab.DisplayItemsGenerator displayItemsGenerator);
 
     void builtinItemRenderer(Item item, HexCons<ItemStack, ItemDisplayContext, PoseStack, MultiBufferSource, Integer, Integer> renderer);
 
-    void itemModelPredicate(Item item, ResourceLocation id, ItemPropertyFunction predicate);
+    void itemModelPredicate(Item item, Identifier id, ItemPropertyFunction predicate);
 
     <T extends AbstractContainerMenu> MenuType<T> menuType(BiFunction<Integer, Inventory, T> factory);
 
@@ -70,15 +70,15 @@ public interface Platform {
 
     <T extends BlockEntity> void blockEntityRenderer(BlockEntityType<T> type, Function<BlockEntityRendererProvider.Context, BlockEntityRenderer<T>> provider);
 
-    void serverSendPacket(ServerPlayer player, ResourceLocation rl, FriendlyByteBuf buf);
+    void serverSendPacket(ServerPlayer player, Identifier rl, FriendlyByteBuf buf);
 
-    void clientSendPacket(ResourceLocation rl, FriendlyByteBuf buf);
+    void clientSendPacket(Identifier rl, FriendlyByteBuf buf);
 
     <T extends Entity> EntityType<T> entityType(MobCategory category, BiFunction<EntityType<?>, Level, T> factory, EntityDimensions size, int updateRate, int updateRange, boolean internal, String key);
 
     <T extends Entity> void entityRenderer(EntityType<T> entity, Function<EntityRendererProvider.Context, EntityRenderer<T>> factory);
 
-    void registerDataSerializer(ResourceLocation id, EntityDataSerializer<?> serializer);
+    void registerDataSerializer(Identifier id, EntityDataSerializer<?> serializer);
 
     void registerClientCommand(BiConsumer<CommandDispatcher<SharedSuggestionProvider>, CommandBuildContext> callback);
 

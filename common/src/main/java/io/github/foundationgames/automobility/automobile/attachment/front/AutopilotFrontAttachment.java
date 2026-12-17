@@ -13,7 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -254,7 +254,7 @@ public class AutopilotFrontAttachment extends FrontAttachment {
         var stopsFor = nbt.getList("StopsFor", StringTag.TAG_STRING);
         for (var tag : stopsFor) {
             if (tag instanceof StringTag strTag) {
-                var id = ResourceLocation.tryParse(strTag.getAsString());
+                var id = Identifier.tryParse(strTag.getAsString());
 
                 if (id != null) {
                     BuiltInRegistries.ENTITY_TYPE.getOptional(id).ifPresent(this.stopsFor::add);
