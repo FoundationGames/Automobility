@@ -147,7 +147,7 @@ public class AutoMechanicTableScreenHandler extends AbstractContainerMenu {
 
             // Items transferred out of output slot
             if (fromSlotId == this.outputSlot.index) {
-                fromItem.onCraftedBy(fromStack, player.level(), player);
+                fromItem.onCraftedBy(fromStack, player);
                 if (!this.moveItemStackTo(fromStack, this.playerInvSlot, this.playerInvSlot + 36, true)) {
                     return ItemStack.EMPTY;
                 }
@@ -212,7 +212,7 @@ public class AutoMechanicTableScreenHandler extends AbstractContainerMenu {
             AutoMechanicTableScreenHandler.this.getSelectedRecipe()
                     .ifPresent(recipe -> {
                         recipe.assemble(new ContainerRecipeInput(AutoMechanicTableScreenHandler.this.inputInv));
-                        stack.getItem().onCraftedBy(stack, player.level(), player);
+                        stack.getItem().onCraftedBy(stack, player);
                         AutoMechanicTableScreenHandler.this.updateRecipeState();
                     });
         }
