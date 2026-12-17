@@ -26,15 +26,17 @@ public record ModelDefinition(ModelType type,
         var modelPath = rl.getPath().substring(0, layerStart);
         var layerPath = rl.getPath().substring(layerStart + 1);
         return new ModelLayerLocation(Identifier.fromNamespaceAndPath(rl.getNamespace(), modelPath), layerPath);
-    }, ml -> Identifier.fromNamespaceAndPath(ml.getModel().getNamespace(), ml.getModel().getPath() + "/" + ml.getLayer()));
+    }, ml -> Identifier.fromNamespaceAndPath(ml.model().getNamespace(), ml.model().getPath() + "/" + ml.layer()));
+
+    private static final Codec<Vector3f> MUTABLE_VECTOR = ExtraCodecs.VECTOR3F.xmap(Vector3f::new, v -> v);
 
     public static final Codec<ModelDefinition> CODEC = RecordCodecBuilder.create(inst -> inst.group(
             ModelType.CODEC.fieldOf("type").forGetter(ModelDefinition::type),
             RenderMaterial.CODEC.fieldOf("material").forGetter(ModelDefinition::material),
             LAYER_CODEC.fieldOf("model_layer").forGetter(ModelDefinition::modelLayer),
-            ExtraCodecs.VECTOR3F.optionalFieldOf("translation", new Vector3f()).forGetter(ModelDefinition::translation),
-            ExtraCodecs.VECTOR3F.optionalFieldOf("rotation", new Vector3f()).forGetter(ModelDefinition::rotation),
-            ExtraCodecs.VECTOR3F.optionalFieldOf("scale", new Vector3f(1)).forGetter(ModelDefinition::scale)
+            MUTABLE_VECTOR.optionalFieldOf("translation", new Vector3f()).forGetter(ModelDefinition::translation),
+            MUTABLE_VECTOR.optionalFieldOf("rotation", new Vector3f()).forGetter(ModelDefinition::rotation),
+            MUTABLE_VECTOR.optionalFieldOf("scale", new Vector3f(1)).forGetter(ModelDefinition::scale)
     ).apply(inst, ModelDefinition::new));
 
     public static ModelDefinition of(ModelType type, RenderMaterial material, ModelLayerLocation modelLayer) {

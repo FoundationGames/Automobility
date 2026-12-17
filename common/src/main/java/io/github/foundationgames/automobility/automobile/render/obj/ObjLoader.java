@@ -2,7 +2,7 @@ package io.github.foundationgames.automobility.automobile.render.obj;
 
 import de.javagl.obj.ObjReader;
 import io.github.foundationgames.automobility.Automobility;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
@@ -46,7 +46,7 @@ public class ObjLoader implements ResourceManagerReloadListener {
                     var obj = ObjReader.read(in);
                     this.objs.put(layer, BakedObj.bake(obj));
                 }
-            } catch (ResourceLocationException | IOException ex) {
+            } catch (IdentifierException | IOException ex) {
                 LOG.error(ex);
             }
         });

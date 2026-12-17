@@ -17,7 +17,7 @@ import io.github.foundationgames.automobility.automobile.render.attachment.rear.
 import io.github.foundationgames.automobility.automobile.render.attachment.rear.StonecutterRearAttachmentModel;
 import io.github.foundationgames.automobility.util.AutomobilityClientResourceDumper;
 import io.github.foundationgames.automobility.util.EntityRenderHelper;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import io.github.foundationgames.automobility.automobile.render.AutoModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -271,7 +271,7 @@ public class AutomobileModels implements ResourceManagerReloadListener {
             try (var in = res.open()) {
                 var data = AutomobileModels.readJson(in);
                 data.ifPresent(model -> AutomobileModels.register(Identifier.fromNamespaceAndPath(ns, pt), model));
-            } catch (IOException | ResourceLocationException e) {
+            } catch (IOException | IdentifierException e) {
                 Automobility.LOG.error(e);
             }
         });
