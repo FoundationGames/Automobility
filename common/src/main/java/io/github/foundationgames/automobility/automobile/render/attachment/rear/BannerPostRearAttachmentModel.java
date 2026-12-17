@@ -8,7 +8,10 @@ import io.github.foundationgames.automobility.automobile.attachment.rear.RearAtt
 import io.github.foundationgames.automobility.automobile.model.ModelDefinition;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -28,6 +31,10 @@ public class BannerPostRearAttachmentModel extends RearAttachmentRenderModel {
     private final ModelPart flagBar;
     private final ModelPart flag;
 
+    private final FlagModel flagModel;
+    private final MaterialSet materials;
+    private float push;
+    private float sway;
     private boolean renderPole;
     private DyeColor baseColor;
     private BannerPatternLayers patterns;
@@ -48,6 +55,12 @@ public class BannerPostRearAttachmentModel extends RearAttachmentRenderModel {
 
         this.flagPole.visible = false;
         this.pole.visible = false;
+
+        // A separate copy of the flag, posed per vehicle when it is actually drawn
+        var copy = ctx.bakeLayer(layer);
+        var copyRoot = getChildSafe(copy, "main");
+        this.flagModel = new FlagModel(getChildSafe(copyRoot == PART_EMPTY ? copy : copyRoot, "flag_pole"));
+        this.materials = ctx.getMaterials();
     }
 
     @Override
@@ -71,7 +84,8 @@ public class BannerPostRearAttachmentModel extends RearAttachmentRenderModel {
             this.baseColor = bannerPost.getBaseColor();
             this.patterns = bannerPost.getPatterns();
 
-            this.flag.setRotation(push, this.flag.yRot, 0.05f * (float)Math.sin((attachment.automobile().getTime() + tickDelta) / 20));
+            this.push = push;
+            this.sway = 0.05f * (float)Math.sin((attachment.automobile().getTime() + tickDelta) / 20);
         }
 
         this.renderPole = attachment != null;
@@ -97,20 +111,42 @@ public class BannerPostRearAttachmentModel extends RearAttachmentRenderModel {
     }
 
     @Override
-    public void renderOtherLayer(PoseStack matrices, MultiBufferSource consumers, int light, int overlay) {
+    public void renderOtherLayer(PoseStack matrices, SubmitNodeCollector collector, int light, int overlay) {
         if (this.baseColor != null && this.patterns != null) {
-            this.flagPole.visible = true;
             matrices.pushPose();
 
             matrices.translate(0, -1f, 0);
             matrices.scale(0.666f, 0.666f, 0.666f);
             matrices.translate(0, 1f, 0);
-            BannerRenderer.renderPatterns(matrices, consumers, light, overlay, this.flagPole, ModelBakery.BANNER_BASE, true, baseColor, this.patterns);
+            BannerRenderer.submitPatterns(this.materials, matrices, collector, light, overlay, this.flagModel,
+                    new FlagPose(this.push, this.sway), ModelBakery.BANNER_BASE, true, this.baseColor, this.patterns,
+                    false, null, 0);
 
             matrices.popPose();
-            this.flagPole.visible = false;
             this.baseColor = null;
             this.patterns = null;
+        }
+    }
+
+    private record FlagPose(float push, float sway) {
+    }
+
+    private static class FlagModel extends Model<FlagPose> {
+        private final ModelPart flagBar;
+        private final ModelPart flag;
+
+        private FlagModel(ModelPart flagPole) {
+            super(flagPole, RenderTypes::entitySolid);
+            this.flagBar = getChildSafe(flagPole, "flag_bar");
+            this.flag = getChildSafe(this.flagBar, "flag");
+        }
+
+        @Override
+        public void setupAnim(FlagPose pose) {
+            super.setupAnim(pose);
+            this.root().xRot = -pose.push();
+            this.flagBar.xRot = pose.push();
+            this.flag.setRotation(pose.push(), this.flag.yRot, pose.sway());
         }
     }
 }

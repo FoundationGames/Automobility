@@ -27,7 +27,7 @@ import io.github.foundationgames.automobility.util.network.ClientPackets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.color.item.ItemColor;
-import net.minecraft.client.model.Model;
+import io.github.foundationgames.automobility.automobile.render.AutoModel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -126,7 +126,7 @@ public class AutomobilityClient {
         screens.accept(Automobility.SINGLE_SLOT_SCREEN, SingleSlotScreen::new);
     }
 
-    public static <T extends AutomobileComponent<T>, V> void componentItemRenderer(AutomobileComponentItem<T, V> item, Function<T, Model> modelProvider, Function<T, Identifier> textureProvider, FloatFunc<T> scaleProvider) {
+    public static <T extends AutomobileComponent<T>, V> void componentItemRenderer(AutomobileComponentItem<T, V> item, Function<T, AutoModel> modelProvider, Function<T, Identifier> textureProvider, FloatFunc<T> scaleProvider) {
         Platform.get().builtinItemRenderer(item, (stack, mode, matrices, vertexConsumers, light, overlay) -> {
             var lvl = Minecraft.getInstance().level;
             if (lvl == null) return;

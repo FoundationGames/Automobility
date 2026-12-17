@@ -186,23 +186,23 @@ public record AutomobileEngine(
             float pitch, float yaw
     ) {
         public static final Codec<ExhaustPos> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-                ExtraCodecs.VECTOR3F.fieldOf("position").forGetter(ExhaustPos::pos),
+                ExtraCodecs.VECTOR3F.fieldOf("position").forGetter(e -> e.pos()),
                 Codec.FLOAT.fieldOf("pitch").forGetter(ExhaustPos::pitch),
                 Codec.FLOAT.fieldOf("yaw").forGetter(ExhaustPos::yaw)
         ).apply(inst, ExhaustPos::create));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, ExhaustPos> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VECTOR3F, ExhaustPos::pos,
+                ByteBufCodecs.VECTOR3F, e -> e.pos(),
                 ByteBufCodecs.FLOAT, ExhaustPos::pitch,
                 ByteBufCodecs.FLOAT, ExhaustPos::yaw,
                 ExhaustPos::create
         );
 
-        public static ExhaustPos create(Vector3f pos, float pitch, float yaw) {
+        public static ExhaustPos create(org.joml.Vector3fc pos, float pitch, float yaw) {
             return new ExhaustPos(pos.x(), pos.y(), pos.z(), pitch, yaw);
         }
 
-        public Vector3f pos() {
+        public org.joml.Vector3fc pos() {
             return new Vector3f(x(), y(), z());
         }
     }

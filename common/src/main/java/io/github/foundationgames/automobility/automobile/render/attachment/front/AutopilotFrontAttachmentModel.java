@@ -7,8 +7,8 @@ import io.github.foundationgames.automobility.automobile.attachment.front.FrontA
 import io.github.foundationgames.automobility.automobile.model.ModelDefinition;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
@@ -36,17 +36,24 @@ public class AutopilotFrontAttachmentModel extends FrontAttachmentRenderModel {
     }
 
     @Override
-    public void renderOtherLayer(PoseStack matrices, MultiBufferSource consumers, int light, int overlay) {
-        this.light.visible = true;
+    public void renderOtherLayer(PoseStack matrices, SubmitNodeCollector collector, int light, int overlay) {
+        // Captured now because this model is shared and drawing happens later
+        boolean on = this.on;
+        int lightColor = this.lightColor;
+        int glowColor = this.glowColor;
 
-        var buffer = consumers.getBuffer(this.on ? RenderType.eyes(TEXTURE_SOLID) : RenderType.entitySolid(TEXTURE_SOLID));
-        this.light.render(matrices, buffer, light, overlay, 0xff000000 | this.lightColor);
+        submit(matrices, collector, on ? RenderTypes.eyes(TEXTURE_SOLID) : RenderTypes.entitySolid(TEXTURE_SOLID), (pose, buffer) -> {
+            this.light.visible = true;
+            this.light.render(pose, buffer, light, overlay, 0xff000000 | lightColor);
+            this.light.visible = false;
+        });
 
-        if (this.on) {
-            this.glow.visible = true;
-            buffer = consumers.getBuffer(RenderType.beaconBeam(TEXTURE_SOLID, true));
-
-            this.glow.render(matrices, buffer, light, overlay, 0x8e000000 | this.glowColor);
+        if (on) {
+            submit(matrices, collector, RenderTypes.beaconBeam(TEXTURE_SOLID, true), (pose, buffer) -> {
+                this.glow.visible = true;
+                this.glow.render(pose, buffer, light, overlay, 0x8e000000 | glowColor);
+                this.glow.visible = false;
+            });
         }
     }
 

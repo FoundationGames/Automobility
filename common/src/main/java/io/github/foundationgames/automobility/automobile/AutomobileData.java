@@ -53,12 +53,12 @@ public record AutomobileData(Optional<Identifier> prefabName,
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext context, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
+    public void addToTooltip(Item.TooltipContext context, Consumer<Component> tooltip, TooltipFlag tooltipFlag, net.minecraft.core.component.DataComponentGetter components) {
         var frame = context.registries().lookupOrThrow(AutomobileFrame.REGISTRY).get(frame());
         var wheel = context.registries().lookupOrThrow(AutomobileWheel.REGISTRY).get(wheel());
         var engine = context.registries().lookupOrThrow(AutomobileEngine.REGISTRY).get(engine());
 
-        if (Screen.hasShiftDown()) {
+        if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
             stats.from(
                     frame.map(Holder.Reference::value).orElse(AutomobileFrame.EMPTY),
                     wheel.map(Holder.Reference::value).orElse(AutomobileWheel.EMPTY),

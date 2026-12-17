@@ -14,7 +14,7 @@ import io.github.foundationgames.automobility.automobile.render.attachment.rear.
 import io.github.foundationgames.automobility.automobile.render.attachment.rear.StonecutterRearAttachmentModel;
 import io.github.foundationgames.automobility.automobile.render.obj.ObjModel;
 import io.github.foundationgames.automobility.util.SimpleMapContentRegistry;
-import net.minecraft.client.model.Model;
+import io.github.foundationgames.automobility.automobile.render.AutoModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
@@ -44,7 +44,7 @@ public record ModelType(Identifier id,
     }
 
     public interface ModelInstanceProvider {
-        Model create(EntityRendererProvider.Context ctx,
+        AutoModel create(EntityRendererProvider.Context ctx,
                      ModelDefinition.RenderMaterial material,
                      ModelLayerLocation modelLayer,
                      Vector3f translation, Vector3f rotation, Vector3f scale);

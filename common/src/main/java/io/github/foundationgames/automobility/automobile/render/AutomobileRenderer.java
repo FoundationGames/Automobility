@@ -1,7 +1,6 @@
 package io.github.foundationgames.automobility.automobile.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.github.foundationgames.automobility.automobile.AutomobileEngine;
 import io.github.foundationgames.automobility.automobile.WheelBase;
@@ -9,13 +8,14 @@ import io.github.foundationgames.automobility.automobile.render.attachment.front
 import io.github.foundationgames.automobility.automobile.render.attachment.rear.RearAttachmentRenderModel;
 import io.github.foundationgames.automobility.entity.AutomobileEntity;
 import io.github.foundationgames.automobility.util.AUtils;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
 public enum AutomobileRenderer {;
     public static void render(
-            PoseStack pose, MultiBufferSource buffers, int light, int overlay,
+            PoseStack pose, SubmitNodeCollector collector, int light, int overlay,
             float tickDelta, RenderableAutomobile automobile
     ) {
         var frame = automobile.getFrame();
@@ -48,41 +48,35 @@ public enum AutomobileRenderer {;
         var frameTexture = frame.model().texture();
         var engineTexture = engine.model().texture();
         if (!frame.isEmpty() && frameModel != null) {
-            frameModel.renderToBuffer(pose, buffers.getBuffer(frameModel.renderType(frameTexture)), light, overlay, 0xFFFFFFFF);
-            if (frameModel instanceof BaseModel base) {
-                base.doOtherLayerRender(pose, buffers, light, overlay);
-            }
+            draw(pose, collector, frameModel, frameTexture, light, overlay, () -> {});
         }
 
         var ePos = frame.model().enginePos().scale(1.0 / 16);
         pose.translate(ePos.x(), -ePos.y(), -ePos.z());
         pose.mulPose(Axis.YP.rotationDegrees(180));
         if (!engine.isEmpty() && engineModel != null) {
-            engineModel.renderToBuffer(pose, buffers.getBuffer(engineModel.renderType(engineTexture)), light, overlay, 0xFFFFFFFF);
-            if (engineModel instanceof BaseModel base) {
-                base.doOtherLayerRender(pose, buffers, light, overlay);
-            }
+            draw(pose, collector, engineModel, engineTexture, light, overlay, () -> {});
         }
 
-        VertexConsumer exhaustBuffer = null;
+        RenderType exhaustType = null;
         Identifier[] exhaustTexes;
         if (automobile.getBoostTimer() > 0) {
             exhaustTexes = ExhaustFumesModel.FLAME_TEXTURES;
             int index = (int)(automobile.getTime() % exhaustTexes.length);
-            exhaustBuffer = buffers.getBuffer(RenderType.eyes(exhaustTexes[index]));
+            exhaustType = RenderTypes.eyes(exhaustTexes[index]);
         } else if (automobile.engineRunning()) {
             exhaustTexes = ExhaustFumesModel.SMOKE_TEXTURES;
             int index = (int)Math.floor(((automobile.getTime() + tickDelta) / 1.5f) % exhaustTexes.length);
-            exhaustBuffer = buffers.getBuffer(RenderType.entityTranslucent(exhaustTexes[index]));
+            exhaustType = RenderTypes.entityTranslucent(exhaustTexes[index]);
         }
-        if (exhaustBuffer != null) {
+        if (exhaustType != null) {
             for (AutomobileEngine.ExhaustPos exhaust : engine.model().exhausts()) {
                 pose.pushPose();
 
                 pose.translate(exhaust.x() / 16, -exhaust.y() / 16, exhaust.z() / 16);
                 pose.mulPose(Axis.YP.rotationDegrees(exhaust.yaw()));
                 pose.mulPose(Axis.XP.rotationDegrees(exhaust.pitch()));
-                exhaustFumesModel.renderToBuffer(pose, exhaustBuffer, light, overlay, 0xFFFFFFFF);
+                AutoModel.submit(pose, collector, exhaustType, (m, v) -> exhaustFumesModel.renderToBuffer(m, v, light, overlay, 0xFFFFFFFF));
 
                 pose.popPose();
             }
@@ -93,7 +87,6 @@ public enum AutomobileRenderer {;
         var wPoses = frame.model().wheelBase().wheels();
 
         if (!wheels.isEmpty() && wheelModel != null) {
-            var wheelBuffer = buffers.getBuffer(wheelModel.renderType(wheels.model().texture()));
             float wheelAngle = automobile.getWheelAngle(tickDelta);
             int wheelCount = automobile.getWheelCount();
 
@@ -115,10 +108,7 @@ public enum AutomobileRenderer {;
 
                 pose.mulPose(Axis.YP.rotationDegrees(180 + pos.yaw()));
 
-                wheelModel.renderToBuffer(pose, wheelBuffer, light, overlay, 0xFFFFFFFF);
-                if (wheelModel instanceof BaseModel base) {
-                    base.doOtherLayerRender(pose, buffers, light, overlay);
-                }
+                draw(pose, collector, wheelModel, wheels.model().texture(), light, overlay, () -> {});
 
                 pose.popPose();
 
@@ -134,13 +124,13 @@ public enum AutomobileRenderer {;
             pose.mulPose(Axis.YN.rotationDegrees(automobile.getAutomobileYaw(tickDelta) - automobile.getRearAttachmentYaw(tickDelta)));
 
             pose.translate(0, 0, rearAtt.model().pivotDistPx() / 16);
-            if (rearAttachmentModel instanceof RearAttachmentRenderModel rm) {
-                rm.setRenderState(automobile.getRearAttachment(), (float) Math.toRadians(automobile.getWheelAngle(tickDelta)), tickDelta);
-            }
-            rearAttachmentModel.renderToBuffer(pose, buffers.getBuffer(rearAttachmentModel.renderType(rearAtt.model().texture())), light, overlay, 0xFFFFFFFF);
-            if (rearAttachmentModel instanceof BaseModel base) {
-                base.doOtherLayerRender(pose, buffers, light, overlay);
-            }
+            var rearAttachment = automobile.getRearAttachment();
+            float wheelRadians = (float) Math.toRadians(automobile.getWheelAngle(tickDelta));
+            draw(pose, collector, rearAttachmentModel, rearAtt.model().texture(), light, overlay, () -> {
+                if (rearAttachmentModel instanceof RearAttachmentRenderModel rm) {
+                    rm.setRenderState(rearAttachment, wheelRadians, tickDelta);
+                }
+            });
             pose.popPose();
         }
 
@@ -150,13 +140,12 @@ public enum AutomobileRenderer {;
             pose.pushPose();
             pose.translate(0, 0, frame.model().frontAttachmentPos() / -16);
 
-            if (frontAttachmentModel instanceof FrontAttachmentRenderModel fm) {
-                fm.setRenderState(automobile.getFrontAttachment(), chassisRaise, tickDelta);
-            }
-            frontAttachmentModel.renderToBuffer(pose, buffers.getBuffer(frontAttachmentModel.renderType(frontAtt.model().texture())), light, overlay, 0xFFFFFFFF);
-            if (frontAttachmentModel instanceof BaseModel base) {
-                base.doOtherLayerRender(pose, buffers, light, overlay);
-            }
+            var frontAttachment = automobile.getFrontAttachment();
+            draw(pose, collector, frontAttachmentModel, frontAtt.model().texture(), light, overlay, () -> {
+                if (frontAttachmentModel instanceof FrontAttachmentRenderModel fm) {
+                    fm.setRenderState(frontAttachment, chassisRaise, tickDelta);
+                }
+            });
             pose.popPose();
         }
 
@@ -180,7 +169,8 @@ public enum AutomobileRenderer {;
                 bright = false;
             }
             int index = (int)Math.floor(((automobile.getTime() + tickDelta) / 1.5f) % skidTexes.length);
-            var skidEffectBuffer = buffers.getBuffer(bright ? RenderType.eyes(skidTexes[index]) : RenderType.entityCutout(skidTexes[index]));
+            var skidType = bright ? RenderTypes.eyes(skidTexes[index]) : RenderTypes.entityCutout(skidTexes[index]);
+            int skidColor = AUtils.colorToInt(0.6f, r, g, b);
 
             for (var pos : wPoses) {
                 if (pos.end() == WheelBase.WheelEnd.BACK) {
@@ -202,7 +192,7 @@ public enum AutomobileRenderer {;
                         pose.pushPose();
                         pose.translate((pos.right() / 16) + (wheelWidth * s), heightOffset / 16, (-pos.forward() / 16) + back);
                         pose.scale(s, 1, -1);
-                        skidEffectModel.renderToBuffer(pose, skidEffectBuffer, light, overlay, AUtils.colorToInt(0.6f, r, g, b));
+                        AutoModel.submit(pose, collector, skidType, (m, v) -> skidEffectModel.renderToBuffer(m, v, light, overlay, skidColor));
                         pose.popPose();
                     }
                     pose.popPose();
@@ -212,5 +202,17 @@ public enum AutomobileRenderer {;
         // -----------------------------------------------
 
         pose.popPose();
+    }
+
+    private static void draw(PoseStack pose, SubmitNodeCollector collector, AutoModel model, Identifier texture,
+                             int light, int overlay, Runnable prepare) {
+        AutoModel.submit(pose, collector, model.renderType(texture), (m, v) -> {
+            prepare.run();
+            model.renderToBuffer(m, v, light, overlay, 0xFFFFFFFF);
+        });
+        if (model instanceof BaseModel base) {
+            prepare.run();
+            base.doOtherLayerRender(pose, collector, light, overlay);
+        }
     }
 }

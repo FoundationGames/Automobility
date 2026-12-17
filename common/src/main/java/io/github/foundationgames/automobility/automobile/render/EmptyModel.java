@@ -2,12 +2,11 @@ package io.github.foundationgames.automobility.automobile.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
-public class EmptyModel extends Model {
+public class EmptyModel extends AutoModel {
     public EmptyModel() {
-        super(RenderType::entitySolid);
+        super(RenderTypes::entitySolid);
     }
 
     @Override

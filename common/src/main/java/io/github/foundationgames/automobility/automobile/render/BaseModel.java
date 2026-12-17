@@ -5,10 +5,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.github.foundationgames.automobility.Automobility;
 import io.github.foundationgames.automobility.automobile.model.ModelDefinition;
-import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector3f;
@@ -17,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
-public class BaseModel extends Model {
+public class BaseModel extends AutoModel {
     protected final ModelPart root;
     protected final Vector3f translation;
     protected final Vector3f rotation;
@@ -71,16 +70,16 @@ public class BaseModel extends Model {
         matrices.popPose();
     }
 
-    public final void doOtherLayerRender(PoseStack matrices, MultiBufferSource consumers, int light, int overlay) {
+    public final void doOtherLayerRender(PoseStack matrices, SubmitNodeCollector collector, int light, int overlay) {
         matrices.pushPose();
         this.prepare(matrices);
-        this.renderOtherLayer(matrices, consumers, light, overlay);
+        this.renderOtherLayer(matrices, collector, light, overlay);
         matrices.popPose();
     }
 
     public void renderExtra(PoseStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
     }
 
-    public void renderOtherLayer(PoseStack matrices, MultiBufferSource consumers, int light, int overlay) {
+    public void renderOtherLayer(PoseStack matrices, SubmitNodeCollector collector, int light, int overlay) {
     }
 }

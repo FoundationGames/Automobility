@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.github.foundationgames.automobility.automobile.model.ModelDefinition;
-import net.minecraft.client.model.Model;
+import io.github.foundationgames.automobility.automobile.render.AutoModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import org.joml.Vector2f;
@@ -12,7 +12,7 @@ import org.joml.Vector3f;
 
 import java.util.function.Supplier;
 
-public class ObjModel extends Model {
+public class ObjModel extends AutoModel {
     private final Vector3f translation;
     private final Vector3f rotation;
     private final Vector3f scale;

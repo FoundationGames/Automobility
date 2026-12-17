@@ -60,7 +60,7 @@ public class AutomobileItem extends Item implements CustomCreativeOutput {
         var data = stack.get(AutomobilityItems.COMPONENT_AUTOMOBILE_DATA.require());
 
         if (data != null) {
-            data.addToTooltip(context, tooltipComponents, tooltipFlag);
+            data.addToTooltip(context, tooltipComponents, tooltipFlag, stack);
         }
 
         super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);

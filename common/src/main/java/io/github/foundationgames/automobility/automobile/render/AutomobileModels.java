@@ -18,7 +18,7 @@ import io.github.foundationgames.automobility.automobile.render.attachment.rear.
 import io.github.foundationgames.automobility.util.AutomobilityClientResourceDumper;
 import io.github.foundationgames.automobility.util.EntityRenderHelper;
 import net.minecraft.ResourceLocationException;
-import net.minecraft.client.model.Model;
+import io.github.foundationgames.automobility.automobile.render.AutoModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.FileToIdConverter;
@@ -38,12 +38,12 @@ public class AutomobileModels implements ResourceManagerReloadListener {
     private static final Identifier EMPTY = Automobility.rl("empty");
     public static final Gson GSON = new Gson();
 
-    private static Model skidEffect = new EmptyModel();
-    private static Model exhaustFumes = new EmptyModel();
+    private static AutoModel skidEffect = new EmptyModel();
+    private static AutoModel exhaustFumes = new EmptyModel();
 
     private static final Map<Identifier, ModelDefinition> modelDefinitions = new HashMap<>();
     private static EntityRendererProvider.Context modelProvider = null;
-    private static final Map<Identifier, Model> models = new HashMap<>();
+    private static final Map<Identifier, AutoModel> models = new HashMap<>();
 
     public static final ModelDefinition FRAME_STANDARD = ModelDefinition.ofYaw(
             ModelType.BASIC, ModelDefinition.RenderMaterial.CUTOUT,
@@ -169,11 +169,11 @@ public class AutomobileModels implements ResourceManagerReloadListener {
             HarvesterFrontAttachmentModel.MODEL_LAYER
     );
 
-    public static Model getSkidEffectModel() {
+    public static AutoModel getSkidEffectModel() {
         return skidEffect;
     }
 
-    public static Model getExhaustFumesModel() {
+    public static AutoModel getExhaustFumesModel() {
         return exhaustFumes;
     }
     
@@ -228,7 +228,7 @@ public class AutomobileModels implements ResourceManagerReloadListener {
         register(Automobility.rl("front_attachment/harvester"), FRONT_ATT_HARVESTER);
     }
 
-    public static Model getModelOrNull(Identifier location) {
+    public static AutoModel getModelOrNull(Identifier location) {
         if (modelProvider == null) {
             return null;
         }
@@ -241,7 +241,7 @@ public class AutomobileModels implements ResourceManagerReloadListener {
         return models.computeIfAbsent(location, l -> def.createModel(modelProvider));
     }
 
-    public static Model getModel(Identifier location) {
+    public static AutoModel getModel(Identifier location) {
         var result = getModelOrNull(location);
         if (result == null) {
             return getEmpty();
@@ -249,7 +249,7 @@ public class AutomobileModels implements ResourceManagerReloadListener {
         return result;
     }
 
-    public static Model getEmpty() {
+    public static AutoModel getEmpty() {
         return getModelOrNull(EMPTY);
     }
 

@@ -2,9 +2,10 @@ package io.github.foundationgames.automobility.automobile.model;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.client.model.Model;
+import io.github.foundationgames.automobility.automobile.render.AutoModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
@@ -48,18 +49,18 @@ public record ModelDefinition(ModelType type,
         return new ModelDefinition(type, material, modelLayer, new Vector3f(), new Vector3f(0, 0, 0), new Vector3f(scale));
     }
 
-    public Model createModel(EntityRendererProvider.Context ctx) {
+    public AutoModel createModel(EntityRendererProvider.Context ctx) {
         return this.type().provider().create(ctx, material(), modelLayer(), translation(), rotation(), scale());
     }
 
     public enum RenderMaterial implements StringRepresentable {
-        SOLID("solid", RenderType::entitySolid),
-        CUTOUT("cutout", RenderType::entityCutout),
-        CUTOUT_NO_CULL("cutout_backfaces", RenderType::entityCutoutNoCull),
-        TRANSLUCENT("translucent", RenderType::entityTranslucentCull),
-        TRANSLUCENT_NO_CULL("translucent_backfaces", RenderType::entityTranslucent),
-        ADDITIVE_TRANSLUCENT("additive_translucent", RenderType::eyes),
-        EMISSIVE("emissive", RenderType::breezeEyes);
+        SOLID("solid", RenderTypes::entitySolid),
+        CUTOUT("cutout", RenderTypes::entityCutout),
+        CUTOUT_NO_CULL("cutout_backfaces", RenderTypes::entityCutoutNoCull),
+        TRANSLUCENT("translucent", RenderTypes::itemEntityTranslucentCull),
+        TRANSLUCENT_NO_CULL("translucent_backfaces", RenderTypes::entityTranslucent),
+        ADDITIVE_TRANSLUCENT("additive_translucent", RenderTypes::eyes),
+        EMISSIVE("emissive", RenderTypes::breezeEyes);
 
         public static final Codec<RenderMaterial> CODEC = StringRepresentable.fromEnum(RenderMaterial::values);
 
