@@ -75,3 +75,14 @@ BlockModelPart
 ItemRenderer
 ItemDisplayContext
 RenderPipelines
+PoseStack
+PoseStack\$Pose
+ModelPart
+BannerRenderer
+BannerFlagModel
+ModelBakery
+Sheets
+TooltipProvider
+ByteBufCodecs
+Particle
+ParticleRenderType
